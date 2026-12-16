@@ -34,7 +34,8 @@ type TourResult struct {
 }
 
 // TourResultRow is a player's result in a finished tour, as the repo reads
-// it.
+// it. A forfeited seat (0 / 0) is included with Forfeit set: the rating
+// leaves it out, but the tie-break counts the scores of the whole table.
 type TourResultRow struct {
 	Tour     int     `db:"tour"`
 	PlayerID int     `db:"player_id"`
@@ -42,4 +43,5 @@ type TourResultRow struct {
 	TP       float32 `db:"tp"`
 	GP       int     `db:"gp"`
 	Table    int     `db:"table_number"`
+	Forfeit  bool    `db:"forfeit"`
 }

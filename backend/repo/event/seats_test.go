@@ -98,9 +98,9 @@ func TestSeatSitter(t *testing.T) {
 		require.NoError(t, repo.FinishTour(ctx, eventID))
 		results, _, err := repo.TourResults(ctx, eventID)
 		require.NoError(t, err)
-		require.Len(t, results, 3)
+		require.Len(t, results, 4)
 		for _, r := range results {
-			assert.NotEqual(t, seat, r.PlayerID, "the forfeited seat")
+			assert.Equal(t, r.PlayerID == seat, r.Forfeit, "only the forfeited seat is marked")
 		}
 	})
 }

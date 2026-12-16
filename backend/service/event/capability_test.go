@@ -288,3 +288,45 @@ func TestHasCapability_substituteAtTheTable(t *testing.T) {
 	assert.False(t, replaced.hasCapability(models.CapEnterRound))
 	assert.True(t, replaced.hasCapability(models.CapViewGame))
 }
+
+func TestUndoRefusal(t *testing.T) {
+	finished, live := models.TourFinished, models.TourLive
+	referee := []models.EventRole{models.EventReferee}
+	player := []models.EventRole{models.EventPlayer}
+	for name, testCase := range map[string]struct {
+		game      *models.GameSummary
+		roles     []models.EventRole
+		hasPlace  bool
+		wantError error
+	}{
+		"referee, finished tour": {
+			game: &models.GameSummary{Status: models.GameEnded, TourStatus: &finished}, roles: referee,
+			wantError: models.ErrTourFinished,
+		},
+		"player of the game, finished tour": {
+			game: &models.GameSummary{Status: models.GameEnded, TourStatus: &finished}, roles: player, hasPlace: true,
+			wantError: models.ErrTourFinished,
+		},
+		"player of another table, finished tour": {
+			game: &models.GameSummary{Status: models.GameEnded, TourStatus: &finished}, roles: player,
+			wantError: models.ErrEventForbidden,
+		},
+		"referee, live tour": {
+			game: &models.GameSummary{Status: models.GameLive, TourStatus: &live}, roles: referee,
+			wantError: models.ErrEventForbidden,
+		},
+		"referee, regular game": {
+			game: &models.GameSummary{Status: models.GameLive}, roles: referee,
+			wantError: models.ErrEventForbidden,
+		},
+		"no game": {
+			roles:     referee,
+			wantError: models.ErrEventForbidden,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			authCtx := EventAuthContext{Game: testCase.game, Roles: testCase.roles, HasPlaceInGame: testCase.hasPlace}
+			assert.ErrorIs(t, authCtx.undoRefusal(), testCase.wantError)
+		})
+	}
+}
