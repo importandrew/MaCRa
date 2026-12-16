@@ -120,6 +120,9 @@ var (
 	// ErrTourInProgress means a tour is published or live: the next one
 	// waits until it is finished.
 	ErrTourInProgress = errors.New("a tour is in progress")
+	// ErrTourOpen means the tournament can't be finished while a tour is
+	// published or live: it is finished or aborted first.
+	ErrTourOpen = errors.New("a tour is published or live")
 	// ErrAllToursPlayed means every tour of the tournament has been played.
 	ErrAllToursPlayed = errors.New("all tours played")
 	// ErrTablesIncomplete means the active participants don't fill whole
@@ -298,6 +301,7 @@ var Errors = map[error]APIError{
 	ErrNoPlayers:            {http.StatusConflict, "no_players"},
 	ErrNotDrawn:             {http.StatusConflict, "not_drawn"},
 	ErrTourInProgress:       {http.StatusConflict, "tour_in_progress"},
+	ErrTourOpen:             {http.StatusConflict, "tour_open"},
 	ErrAllToursPlayed:       {http.StatusConflict, "all_tours_played"},
 	ErrTablesIncomplete:     {http.StatusConflict, "tables_incomplete"},
 	ErrTablesStillPlaying:   {http.StatusConflict, "tables_still_playing"},

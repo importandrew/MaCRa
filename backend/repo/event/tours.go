@@ -493,7 +493,10 @@ func (r *Repo) FinishTour(ctx context.Context, eventID int) error {
 }
 
 // AbortTour aborts the live tour: all its games become aborted, the tour
-// doesn't count and its number is played again. It refuses when no tour is
+// doesn't count and its number is played again. Aborting the first tour
+// returns the tournament to preparation: events.started_at is cleared, so
+// its settings frozen at the first start, the draw and the list of players
+// are open again (area 8, "A tour, step by step"). It refuses when no tour is
 // live (models.ErrTourNotFound).
 func (r *Repo) AbortTour(ctx context.Context, eventID int) error {
 	return r.InTx(ctx, func(tx *Repo) error {
@@ -507,10 +510,23 @@ func (r *Repo) AbortTour(ctx context.Context, eventID int) error {
 			models.GameAborted, tourID); err != nil {
 			return fmt.Errorf("abort games: %w", err)
 		}
-		_, err = tx.db.Exec(ctx, `
-			UPDATE tours SET status = $1, finished_at = $2 WHERE id = $3`,
+		rows, err := tx.db.Query(ctx, `
+			UPDATE tours SET status = $1, finished_at = $2 WHERE id = $3 RETURNING number`,
 			models.TourAborted, time.Now().UTC(), tourID)
-		return err
+		if err != nil {
+			return fmt.Errorf("abort tour: %w", err)
+		}
+		number, err := pgx.CollectOneRow(rows, pgx.RowTo[int])
+		if err != nil {
+			return fmt.Errorf("abort tour: %w", err)
+		}
+		if number == 1 {
+			if _, err := tx.db.Exec(ctx, `
+				UPDATE events SET started_at = NULL WHERE id = $1`, eventID); err != nil {
+				return fmt.Errorf("reopen the tournament: %w", err)
+			}
+		}
+		return nil
 	})
 }
 

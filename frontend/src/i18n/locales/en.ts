@@ -146,6 +146,8 @@ const en = {
     not_drawn: 'Draw the participant numbers first',
     tour_in_progress:
       'A tour is in progress: the next one waits until it is finished',
+    tour_open:
+      'A tour is published or live: finish or abort it before finishing the tournament',
     all_tours_played: 'All tours have been played',
     tables_incomplete: '{{missing}} players are missing for whole tables',
     tour_not_found: 'No published seating to cancel',
@@ -492,6 +494,8 @@ const en = {
     finishConfirmTitle: 'Confirm finish event',
     finishConfirmPrompt:
       'Are you sure you want to finish this event? This action cannot be undone.',
+    finishConfirmPromptTournament:
+      'Finish the tournament? This is only possible when no tour is published or live: finish or abort the tour first. This action cannot be undone.',
     finishedToast: 'Event finished',
     userNumber: 'User #{{id}}',
     players: 'Players',

@@ -154,3 +154,78 @@ func TestFinish_ConcurrentNewGame(t *testing.T) {
 		}
 	})
 }
+
+// TestFinish_tournamentTours checks that a tournament is finished only
+// between tours: a published or live tour refuses it, a drafted seating is
+// dropped, and a finished tour lets it finish.
+func TestFinish_tournamentTours(t *testing.T) {
+	db, err := database.NewTestDB()
+	require.NoError(t, err)
+	defer db.Close()
+
+	db.Test(t, "finish with a draft", func(t *testing.T) {
+		ctx := context.Background()
+		eventID := createTestTournament(t, db)
+		repo := NewRepo(db)
+		require.NoError(t, repo.Draw(ctx, eventID))
+		_, err := repo.GenerateTour(ctx, eventID, models.Seating{Method: models.SeatingRandom}, nil, inOrder)
+		require.NoError(t, err)
+
+		require.NoError(t, repo.Finish(ctx, eventID))
+
+		state, err := repo.TourState(ctx, eventID)
+		require.NoError(t, err)
+		assert.Nil(t, state.Current, "the draft is dropped")
+		assert.Empty(t, state.Tables)
+	})
+
+	for name, start := range map[string]func(context.Context, *Repo, int) error{
+		"published tour": func(ctx context.Context, repo *Repo, eventID int) error {
+			_, err := generateAndPublish(ctx, repo, eventID)
+			return err
+		},
+		"live tour": func(ctx context.Context, repo *Repo, eventID int) error {
+			if _, err := generateAndPublish(ctx, repo, eventID); err != nil {
+				return err
+			}
+			return repo.StartTour(ctx, eventID)
+		},
+	} {
+		db.Test(t, "finish with a "+name, func(t *testing.T) {
+			ctx := context.Background()
+			eventID := createTestTournament(t, db)
+			repo := NewRepo(db)
+			require.NoError(t, repo.Draw(ctx, eventID))
+			require.NoError(t, start(ctx, repo, eventID))
+
+			assert.ErrorIs(t, repo.Finish(ctx, eventID), models.ErrTourOpen)
+
+			event, err := repo.Get(ctx, eventID)
+			require.NoError(t, err)
+			assert.Nil(t, event.FinishedAt)
+		})
+	}
+
+	db.Test(t, "finish after the tour is finished", func(t *testing.T) {
+		ctx := context.Background()
+		eventID := createTestTournament(t, db)
+		repo := NewRepo(db)
+		games := game.NewRepo(db)
+		require.NoError(t, repo.Draw(ctx, eventID))
+		_, err := generateAndPublish(ctx, repo, eventID)
+		require.NoError(t, err)
+		require.NoError(t, repo.StartTour(ctx, eventID))
+		state, err := repo.TourState(ctx, eventID)
+		require.NoError(t, err)
+		for _, table := range state.Tables {
+			require.NoError(t, games.SetStatus(ctx, table.GameID, models.GameEnded))
+		}
+		require.NoError(t, repo.FinishTour(ctx, eventID))
+
+		require.NoError(t, repo.Finish(ctx, eventID))
+
+		event, err := repo.Get(ctx, eventID)
+		require.NoError(t, err)
+		assert.NotNil(t, event.FinishedAt)
+	})
+}
