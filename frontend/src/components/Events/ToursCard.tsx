@@ -106,7 +106,9 @@ export default function ToursCard({
   // nextPlan: the plan of the tour to seat next, if any.
   const nextPlan = state.plan.find((plan) => plan.number === state.next);
   const hasFile = (nextPlan?.file_tables ?? 0) > 0;
-  const tableCount = Math.max(1, Math.floor(state.active / 4));
+  // tableCount: the tables the tour will have; substitutes complete the
+  // missing seats (7 players and one substitute make two tables).
+  const tableCount = Math.max(1, Math.ceil(state.active / 4));
   // picked: the seating the referee picked for the next tour; null until
   // they do: the plan's then (fixed only while the tour has tables from a
   // file).

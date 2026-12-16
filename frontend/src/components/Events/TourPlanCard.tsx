@@ -57,7 +57,9 @@ export default function TourPlanCard({
     tour: TourPlan;
     seating: Seating;
   } | null>(null);
-  const tableCount = Math.max(1, Math.floor(state.active / 4));
+  // tableCount: the tables the tour will have; substitutes complete the
+  // missing seats (7 players and one substitute make two tables).
+  const tableCount = Math.max(1, Math.ceil(state.active / 4));
   const file = state.file;
 
   const edit = (tour: TourPlan) =>

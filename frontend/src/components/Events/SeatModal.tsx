@@ -81,21 +81,31 @@ export default function SeatModal({
         log_size: table.log_size,
       });
       if (!ok) return;
+      let fineFailed = false;
       if (isBack && penalty !== '0' && table.status === 'live') {
-        await penalize(
+        fineFailed = !(await penalize(
           eventId,
           table.game_id,
           seat.user_id,
           Number(penalty),
           table.log_size
-        );
+        ));
       }
-      showToast({
-        title: isBack
-          ? t('seat.backDone', { name: seat.name })
-          : t('seat.seated', { table: table.table }),
-        variant: 'success',
-      });
+      // The seat change is done even if the fine wasn't entered (the error
+      // toast says why); don't report the fine as done.
+      showToast(
+        fineFailed
+          ? {
+              title: t('seat.backNoFine', { name: seat.name }),
+              variant: 'warning',
+            }
+          : {
+              title: isBack
+                ? t('seat.backDone', { name: seat.name })
+                : t('seat.seated', { table: table.table }),
+              variant: 'success',
+            }
+      );
       await onDone();
       close();
     });
