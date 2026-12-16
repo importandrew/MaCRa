@@ -299,3 +299,16 @@ func (authCtx EventAuthContext) seatedMayAbort(logSize int) bool {
 func (authCtx EventAuthContext) seatedAbortOnlyWithoutRounds() bool {
 	return authCtx.Event.Settings.AbortGame == models.AbortBySeatedBeforeFirstRound
 }
+
+// undoRefusal is the error for an undo the caller may not make: a referee, or
+// one with a place in the game, whose tour is finished learns that the tour
+// is finished (models.ErrTourFinished) rather than just that the action is
+// forbidden.
+func (authCtx EventAuthContext) undoRefusal() error {
+	g := authCtx.Game
+	if g != nil && g.TourStatus != nil && *g.TourStatus == models.TourFinished &&
+		(authCtx.hasRole(models.EventReferee) || authCtx.HasPlaceInGame) {
+		return models.ErrTourFinished
+	}
+	return models.ErrEventForbidden
+}

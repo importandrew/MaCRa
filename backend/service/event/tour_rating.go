@@ -63,6 +63,12 @@ func tourRating(
 		return r
 	}
 	for _, res := range results {
+		if res.Forfeit {
+			// 0 / 0: the seat counts for nobody in the rating; its game's
+			// scores are only used by the tie-break (first places). A
+			// substitute's own seat isn't a participant: no row for them.
+			continue
+		}
 		r := row(res.PlayerID, res.Name)
 		r.TP += res.TP
 		r.GP += res.GP

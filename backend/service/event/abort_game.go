@@ -48,7 +48,7 @@ func (s *Service) UndoLastRound(ctx context.Context, eventID, callerID, gameID, 
 	}
 
 	if !authCtx.hasCapability(models.CapUndoRound) {
-		return fmt.Errorf("user %d: %w", callerID, models.ErrEventForbidden)
+		return fmt.Errorf("user %d game %d: %w", callerID, gameID, authCtx.undoRefusal())
 	}
 
 	asReferee := authCtx.hasRole(models.EventReferee)

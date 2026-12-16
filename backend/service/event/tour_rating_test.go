@@ -131,3 +131,58 @@ func TestTournamentSettings_ties(t *testing.T) {
 		assert.ErrorIs(t, s.Validate(), models.ErrInvalidTournamentSettings, name)
 	}
 }
+
+func TestTourRating_forfeitSeat(t *testing.T) {
+	// Ann and Bob end equal: 6 TP, +30 GP. In tour 1 Dan's seat was forfeited
+	// (0 / 0) although he scored the most, 30 GP: nobody else won that game.
+	// In tour 2 Bob scored the most, so he has the only first place.
+	results := []models.TourResultRow{
+		{Tour: 1, PlayerID: 1, Name: "Ann", TP: 4, GP: 20, Table: 1},
+		{Tour: 1, PlayerID: 2, Name: "Bob", TP: 2, GP: 10, Table: 1},
+		{Tour: 1, PlayerID: 3, Name: "Cid", TP: 1, GP: -10, Table: 1},
+		{Tour: 1, PlayerID: 4, Name: "Dan", TP: 4, GP: 30, Table: 1, Forfeit: true},
+		{Tour: 2, PlayerID: 1, Name: "Ann", TP: 2, GP: 10, Table: 1},
+		{Tour: 2, PlayerID: 2, Name: "Bob", TP: 4, GP: 20, Table: 1},
+		{Tour: 2, PlayerID: 3, Name: "Cid", TP: 1, GP: -10, Table: 1},
+		{Tour: 2, PlayerID: 4, Name: "Dan", TP: 0, GP: -30, Table: 1},
+		// A substitute's own seat (not a participant): 0 / 0, no row at all.
+		{Tour: 1, PlayerID: 5, Name: "Sub", TP: 4, GP: 50, Table: 2, Forfeit: true},
+	}
+	participants := models.TournamentParticipants{Drawn: true, Participants: []models.TournamentParticipant{
+		{UserID: 1, Name: "Ann", Number: new(1)},
+		{UserID: 2, Name: "Bob", Number: new(2)},
+		{UserID: 3, Name: "Cid", Number: new(3)},
+		{UserID: 4, Name: "Dan", Number: new(4)},
+	}}
+	rating := tourRating(results, 0, participants, models.DefaultTournamentSettings())
+	for _, r := range rating.Rows {
+		assert.NotEqual(t, "Sub", r.Name, "a substitute is never in the rating")
+	}
+	row := func(name string) models.TourRatingRow {
+		for _, r := range rating.Rows {
+			if r.Name == name {
+				return r
+			}
+		}
+		t.Fatalf("no row for %s", name)
+		return models.TourRatingRow{}
+	}
+	ann, bob, dan := row("Ann"), row("Bob"), row("Dan")
+	assert.Equal(t, 1, *ann.Rank, "shared place")
+	assert.Equal(t, 1, *bob.Rank)
+	assert.Nil(t, dan.Tours[0], "0 / 0: tour 1 is left out for Dan")
+	assert.NotNil(t, dan.Tours[1])
+	assert.Equal(t, -30, dan.GP, "tour 2 only")
+	assert.Equal(t, float32(0), dan.TP)
+
+	settings := models.DefaultTournamentSettings()
+	settings.Ties, settings.TieBreakers = models.TiesBreak, []string{models.TieFirstPlaces}
+	byFirst := map[string]int{}
+	for _, r := range tourRating(results, 0, participants, settings).Rows {
+		if r.Rank != nil {
+			byFirst[r.Name] = *r.Rank
+		}
+	}
+	assert.Equal(t, 1, byFirst["Bob"], "Bob's first place beats Ann, although Ann has the lower number")
+	assert.Equal(t, 2, byFirst["Ann"])
+}
