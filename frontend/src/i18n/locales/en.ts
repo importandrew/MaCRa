@@ -699,6 +699,7 @@ const en = {
     backButton: 'Seat back',
     seated: 'Table {{table}}: substitute seated',
     backDone: '{{name}} is back at the table',
+    backNoFine: '{{name}} is back at the table, but the fine was not entered',
     for: 'for {{name}}',
     substitute: 'substitute',
     forfeitMark: '0 / 0',

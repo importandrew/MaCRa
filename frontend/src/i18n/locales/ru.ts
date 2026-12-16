@@ -728,6 +728,7 @@ const ru: Messages = {
     backButton: 'Вернуть',
     seated: 'Стол {{table}}: замена посажена',
     backDone: '{{name}} вернулся за стол',
+    backNoFine: '{{name}} вернулся за стол, но штраф не записан',
     for: 'за {{name}}',
     substitute: 'замена',
     forfeitMark: '0 / 0',
