@@ -210,7 +210,11 @@ export default function EventLayout() {
             headerText={t('events.finishConfirmTitle')}
             cancelText={t('common.cancel')}
             confirmText={t('events.finishEvent')}
-            prompt={t('events.finishConfirmPrompt')}
+            prompt={
+              event?.type === 'tournament'
+                ? t('events.finishConfirmPromptTournament')
+                : t('events.finishConfirmPrompt')
+            }
             confirmVariant="danger"
           />
           <Outlet />

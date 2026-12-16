@@ -369,3 +369,70 @@ func TestCheckFrozen(t *testing.T) {
 	assert.ErrorIs(t, checkFrozen(old, more, true, 5), models.ErrSettingFrozen, "the last tour has started")
 	assert.NoError(t, checkFrozen(old, old, true, 5), "unchanged is fine")
 }
+
+// TestAbortFirstTourReopensPreparation checks that aborting the first tour
+// returns the tournament to preparation: started_at is cleared, so the
+// settings frozen at the first start, the draw and the list of players are
+// open again. Aborting a later tour keeps the tournament started.
+func TestAbortFirstTourReopensPreparation(t *testing.T) {
+	db, err := database.NewTestDB()
+	require.NoError(t, err)
+	defer db.Close()
+
+	db.Test(t, "abort the first tour", func(t *testing.T) {
+		ctx := context.Background()
+		repo := NewRepo(db)
+		eventID := createTestTournament(t, db) // players 2-5
+		require.NoError(t, repo.Draw(ctx, eventID))
+		_, err := generateAndPublish(ctx, repo, eventID)
+		require.NoError(t, err)
+		require.NoError(t, repo.StartTour(ctx, eventID))
+		event, err := repo.Get(ctx, eventID)
+		require.NoError(t, err)
+		require.NotNil(t, event.StartedAt)
+
+		require.NoError(t, repo.AbortTour(ctx, eventID))
+
+		event, err = repo.Get(ctx, eventID)
+		require.NoError(t, err)
+		assert.Nil(t, event.StartedAt, "back to preparation")
+		settings := models.DefaultTournamentSettings()
+		settings.TimeUp = models.TimeUpStopNow
+		require.NoError(t, repo.UpdateTournament(ctx, eventID, settings), "settings are open again")
+		require.NoError(t, repo.Draw(ctx, eventID), "the draw is open again")
+		createTestUser(t, db, 6)
+		require.NoError(t, repo.AddMemberRoles(ctx, eventID, 6, []models.EventRole{models.EventPlayer}))
+		require.NoError(t, repo.RemoveMembers(ctx, eventID, []int{6}))
+		assert.ErrorIs(t, repo.Withdraw(ctx, eventID, 2), models.ErrTournamentNotStarted,
+			"before the start a player is simply removed")
+	})
+
+	db.Test(t, "abort a later tour keeps the tournament started", func(t *testing.T) {
+		ctx := context.Background()
+		repo := NewRepo(db)
+		games := game.NewRepo(db)
+		eventID := createTestTournament(t, db)
+		require.NoError(t, repo.Draw(ctx, eventID))
+		_, err := generateAndPublish(ctx, repo, eventID)
+		require.NoError(t, err)
+		require.NoError(t, repo.StartTour(ctx, eventID))
+		state, err := repo.TourState(ctx, eventID)
+		require.NoError(t, err)
+		for _, table := range state.Tables {
+			require.NoError(t, games.SetStatus(ctx, table.GameID, models.GameEnded))
+		}
+		require.NoError(t, repo.FinishTour(ctx, eventID))
+		_, err = generateAndPublish(ctx, repo, eventID)
+		require.NoError(t, err)
+		require.NoError(t, repo.StartTour(ctx, eventID))
+
+		require.NoError(t, repo.AbortTour(ctx, eventID))
+
+		event, err := repo.Get(ctx, eventID)
+		require.NoError(t, err)
+		assert.NotNil(t, event.StartedAt, "tour 1 has finished: still in progress")
+		settings := models.DefaultTournamentSettings()
+		settings.TimeUp = models.TimeUpStopNow
+		assert.ErrorIs(t, repo.UpdateTournament(ctx, eventID, settings), models.ErrSettingFrozen)
+	})
+}
