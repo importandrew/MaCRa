@@ -82,6 +82,9 @@ export type TourState = {
   // current: the last tour not aborted; null before the first.
   current: Tour | null;
   tables: TourTable[];
+  // now: the server's time when it answered: the countdown ticks from it,
+  // not from the device's clock.
+  now: string;
   // next: the number of the tour to publish next; 0 while one is published
   // or live, and when all are played.
   next: number;

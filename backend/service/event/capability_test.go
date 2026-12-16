@@ -205,24 +205,24 @@ func TestCanUndoInGame_tournament(t *testing.T) {
 }
 
 func TestCanFinishGame_tournament(t *testing.T) {
+	// Nobody finishes a game in a tournament: a stopped game is ended by the
+	// server when the rule of time applies (the time-up call or the check).
 	tournament := testEvent(models.EventTournament)
 	live := models.TourLive
 	for name, testCase := range map[string]struct {
-		stopped bool
-		seated  bool
-		roles   []models.EventRole
-		want    bool
+		seated bool
+		roles  []models.EventRole
 	}{
-		"seated, time not up":     {seated: true, roles: []models.EventRole{models.EventPlayer}},
-		"seated, stopped at time": {stopped: true, seated: true, roles: []models.EventRole{models.EventPlayer}, want: true},
-		"referee, stopped":        {stopped: true, roles: []models.EventRole{models.EventReferee}, want: true},
-		"another player, stopped": {stopped: true, roles: []models.EventRole{models.EventPlayer}},
+		"seated player":   {seated: true, roles: []models.EventRole{models.EventPlayer}},
+		"referee":         {roles: []models.EventRole{models.EventReferee}},
+		"seated referee":  {seated: true, roles: []models.EventRole{models.EventPlayer, models.EventReferee}},
+		"unseated player": {roles: []models.EventRole{models.EventPlayer}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			authCtx := eventAuthContext(tournament, 5, testCase.roles)
 			authCtx.IsSeatedInGame = testCase.seated
-			authCtx.Game = &models.GameSummary{Status: models.GameLive, TourStatus: &live, StoppedAtTime: testCase.stopped}
-			assert.Equal(t, testCase.want, authCtx.canFinishGame())
+			authCtx.Game = &models.GameSummary{Status: models.GameLive, TourStatus: &live}
+			assert.False(t, authCtx.canFinishGame())
 		})
 	}
 }

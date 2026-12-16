@@ -344,6 +344,63 @@ func (_c *MockGameService_Finish_Call) RunAndReturn(run func(ctx context.Context
 	return _c
 }
 
+// FinishStoppedAtTime provides a mock function for the type MockGameService
+func (_mock *MockGameService) FinishStoppedAtTime(ctx context.Context, gameID int) error {
+	ret := _mock.Called(ctx, gameID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for FinishStoppedAtTime")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) error); ok {
+		r0 = returnFunc(ctx, gameID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockGameService_FinishStoppedAtTime_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'FinishStoppedAtTime'
+type MockGameService_FinishStoppedAtTime_Call struct {
+	*mock.Call
+}
+
+// FinishStoppedAtTime is a helper method to define mock.On call
+//   - ctx context.Context
+//   - gameID int
+func (_e *MockGameService_Expecter) FinishStoppedAtTime(ctx any, gameID any) *MockGameService_FinishStoppedAtTime_Call {
+	return &MockGameService_FinishStoppedAtTime_Call{Call: _e.mock.On("FinishStoppedAtTime", ctx, gameID)}
+}
+
+func (_c *MockGameService_FinishStoppedAtTime_Call) Run(run func(ctx context.Context, gameID int)) *MockGameService_FinishStoppedAtTime_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGameService_FinishStoppedAtTime_Call) Return(err error) *MockGameService_FinishStoppedAtTime_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockGameService_FinishStoppedAtTime_Call) RunAndReturn(run func(ctx context.Context, gameID int) error) *MockGameService_FinishStoppedAtTime_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GameResult provides a mock function for the type MockGameService
 func (_mock *MockGameService) GameResult(ctx context.Context, gameID int) (models.GameResult, error) {
 	ret := _mock.Called(ctx, gameID)

@@ -4,7 +4,7 @@ import { Button } from '@heroui/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRouteIds } from '../../hooks/useRouteIds';
-import { useFetchLiveGameData } from '../../providers/game/gameDataApi';
+import { timeUp, useFetchLiveGameData } from '../../providers/game/gameDataApi';
 import { useGameCapabilities } from '../../providers/game/useGameCapabilities';
 import type { PlayerScore } from '../../models/GameData';
 import { RoundEntryPanel, SeatMarks } from '../CurrentGame/RoundEntry';
@@ -69,6 +69,19 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
   // penalties only. Others, the seated players included, see the kanji.
   const { hasCapability } = useGameCapabilities(eventId, gameId);
   const canEnterPenalty = hasCapability('referee_entry');
+  // refreshTable reloads the live view and returns it. For a game stopped at
+  // its tour's time ("the game ends at once") it first asks the server to
+  // apply the rule of time: the game ends by the clock, and the page shows
+  // its result.
+  const refreshTable = async () => {
+    const fresh = await refetch();
+    if (fresh?.timer?.stopped && eventId && gameId) {
+      if (await timeUp(eventId, gameId)) {
+        onGameEnded();
+      }
+    }
+    return fresh;
+  };
   const [isEntryOpen, setIsEntryOpen] = useState(false);
   const entry = useRoundEntry({
     table: data,
@@ -82,6 +95,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
     },
     onStale: refetch,
     onGone: onGameEnded,
+    onTimeUp: refreshTable,
     onEnded: onGameEnded,
   });
   const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
@@ -98,7 +112,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
   const onRefresh = () => {
     entry.reset();
     setIsEntryOpen(false);
-    return refetch();
+    return refreshTable();
   };
 
   const getRotatedIndex = (index: number): number => {
@@ -177,7 +191,10 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
               <div className="flex flex-col items-center gap-2">
                 {data.timer && !isEntryOpen && (
                   <div className="text-base">
-                    <TourTimer timer={data.timer} />
+                    <TourTimer
+                      key={`${data.timer.ends_at}|${data.timer.now}`}
+                      timer={data.timer}
+                    />
                   </div>
                 )}
                 {canEnterPenalty ? (

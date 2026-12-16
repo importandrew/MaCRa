@@ -124,6 +124,9 @@ type PlaceRange struct {
 type TourState struct {
 	Current *Tour       `json:"current"`
 	Tables  []TourTable `json:"tables"`
+	// Now is the server's time when it answered: the countdowns tick from it,
+	// not from the device's clock.
+	Now time.Time `json:"now"`
 	// Next is the number of the tour to publish next; 0 when all are played.
 	Next int `json:"next"`
 	// Repeats counts the repeat meetings at the current tour's tables: each
@@ -261,12 +264,17 @@ type GameTimeLimit struct {
 // GameTimer is a tournament game's timer as a table shows it.
 type GameTimer struct {
 	EndsAt time.Time `json:"ends_at"`
+	// Now is the server's time when it answered: the countdown ticks from
+	// it, not from the device's clock.
+	Now    time.Time `json:"now"`
 	TimeUp string    `json:"time_up"`
-	// LastHand is the last hand to play once the time is up (with
-	// TimeUpFinishHand or TimeUpExtraHands); 0 before.
+	// LastHand is the hand after which the game ends if the time is up now:
+	// the hand in progress (TimeUpFinishHand), the hand in progress and
+	// ExtraHands more (TimeUpExtraHands), capped by the game's rules; 0 with
+	// TimeUpStopNow. Once the time is up, it is the hand limit the rule set.
 	LastHand int `json:"last_hand,omitempty"`
 	// Stopped: the time is up with TimeUpStopNow; no more entries, the game
-	// is to be finished.
+	// is over (the server finishes it).
 	Stopped bool `json:"stopped,omitempty"`
 }
 

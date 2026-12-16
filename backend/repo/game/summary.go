@@ -20,15 +20,12 @@ func (r *Repo) Summary(ctx context.Context, gameID int) (models.GameSummary, err
 			g.status,
 			g.finished_at,
 			(SELECT count(*) FROM rounds WHERE game_id = g.id) AS log_size,
-			t.status AS tour_status,
-			COALESCE(t.status = 'live' AND e.tournament->>'time_up' = 'stop_now'
-				AND t.started_at + make_interval(mins => t.minutes + g.extra_minutes) < $2, false)
-				AS stopped_at_time
+			t.status AS tour_status
 		FROM games g
 		JOIN events e ON e.id = g.event_id
 		LEFT JOIN tours t ON t.id = g.tour_id
 		WHERE g.id = $1`,
-		gameID, time.Now().UTC())
+		gameID)
 	if err != nil {
 		return models.GameSummary{}, err
 	}

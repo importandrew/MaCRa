@@ -2,7 +2,9 @@ import { useCallback } from 'react';
 import {
   DeleteRequest,
   GetRequest,
+  PostRequest,
   FetchResponse,
+  authFetch,
   eventGamePath,
   eventPath,
   fetchWithStatus,
@@ -19,6 +21,20 @@ import {
 import { GameView } from '../../models/GameView';
 import type { NotFound } from '../../components/LoadingTemplate/NotFoundState';
 import { useEvent } from '../event/eventConstants';
+
+// timeUp asks the server to apply the rule of time: a live tournament game
+// whose time is up with "the game ends at once" is ended (its result stored);
+// any other game is left as it is. The game ends by the clock, not by a
+// Finish; a table calls it when the timer shows the time is up.
+export async function timeUp(
+  eventId: number,
+  gameId: number
+): Promise<boolean> {
+  const result = await authFetch<null>(
+    PostRequest(eventGamePath(eventId, gameId, '/time-up'))
+  );
+  return result !== null;
+}
 
 // undoLastRound undoes the last log entry of the game. logSize is the number
 // of log entries the referee saw; the server answers 409 if the log has

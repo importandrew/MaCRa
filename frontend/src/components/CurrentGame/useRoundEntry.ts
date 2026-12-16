@@ -53,6 +53,10 @@ export type RoundEntryOptions<T extends EntryTable> = {
   // onGone: the game is no longer live (ended, finished or aborted
   // elsewhere); the screen tells the user and moves on.
   onGone: () => void | Promise<unknown>;
+  // onTimeUp: the entry was refused because the time is up with "the game
+  // ends at once"; the screen applies the rule of time (the game is ended,
+  // not entered) and shows the result.
+  onTimeUp: () => void | Promise<unknown>;
   // onEnded: this entry has ended the game.
   onEnded: () => void;
 };
@@ -70,6 +74,7 @@ export function useRoundEntry<T extends EntryTable>({
   onSubmitted,
   onStale,
   onGone,
+  onTimeUp,
   onEnded,
 }: RoundEntryOptions<T>) {
   const { t } = useTranslation();
@@ -172,7 +177,7 @@ export function useRoundEntry<T extends EntryTable>({
           score: isWin ? hand : 0,
           log_size: table.log_size,
         });
-    const { data, status } = await fetchWithStatus<T>(request, {
+    const { data, status, error } = await fetchWithStatus<T>(request, {
       quietStatuses: [404, 409],
     });
 
@@ -189,6 +194,13 @@ export function useRoundEntry<T extends EntryTable>({
     // now and let the player decide whether to enter it again.
     if (status === 409) {
       reset();
+      // The time is up with "the game ends at once": the game is over, this
+      // hand doesn't count. The screen applies the rule of time: the game
+      // ends and its result opens.
+      if (error?.error === 'time_is_up') {
+        await onTimeUp();
+        return;
+      }
       const fresh = await onStale();
       if (!fresh) return;
       showToast({
