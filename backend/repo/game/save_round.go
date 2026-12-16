@@ -18,6 +18,9 @@ func (r *Repo) SaveRoundOutcome(ctx context.Context, gameID int, data models.Rou
 		if err := tx.lockUnchangedLog(ctx, gameID, data.LogSize); err != nil {
 			return err
 		}
+		if err := tx.checkNotStoppedAtTime(ctx, gameID); err != nil {
+			return err
+		}
 
 		players, err := tx.Players(ctx, gameID)
 		if err != nil {
@@ -87,6 +90,36 @@ func nullIfZero(v int) *int {
 		return nil
 	}
 	return &v
+}
+
+// checkNotStoppedAtTime refuses an entry (models.ErrTimeUp) into a live
+// tournament game whose tour's time is up with the rule "the game ends at
+// once": the hand in progress doesn't count. It runs under the game's lock
+// (see lockUnchangedLog): an entry computed just before the deadline could
+// otherwise be saved just after it, although the game has already ended.
+func (r *Repo) checkNotStoppedAtTime(ctx context.Context, gameID int) error {
+	rows, err := r.db.Query(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM games g
+			JOIN tours t ON t.id = g.tour_id
+			JOIN events e ON e.id = g.event_id
+			WHERE g.id = $1 AND t.status = $2
+				AND e.tournament->>'time_up' = $3
+				AND t.started_at IS NOT NULL AND t.minutes IS NOT NULL
+				AND t.started_at + make_interval(mins => t.minutes + g.extra_minutes) < $4
+		)`,
+		gameID, models.TourLive, models.TimeUpStopNow, time.Now().UTC())
+	if err != nil {
+		return fmt.Errorf("time up: %w", err)
+	}
+	stopped, err := pgx.CollectOneRow(rows, pgx.RowTo[bool])
+	if err != nil {
+		return fmt.Errorf("time up: %w", err)
+	}
+	if stopped {
+		return fmt.Errorf("game %d: %w", gameID, models.ErrTimeUp)
+	}
+	return nil
 }
 
 // lockUnchangedLog locks the game row, so that concurrent entries to one game

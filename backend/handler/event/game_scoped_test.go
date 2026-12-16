@@ -75,3 +75,31 @@ func TestHandler_GamePlayersAndLogs(t *testing.T) {
 		})
 	}
 }
+
+func TestHandler_TimeUp(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	const userID, eventID, gameID = 5, 1, 7
+
+	t.Run("allowed by view_game: checks the time", func(t *testing.T) {
+		eventSvc := NewMockEventService(t)
+		gameSvc := NewMockGameService(t)
+		eventSvc.EXPECT().HasCapability(mock.Anything, eventID, userID, gameID, models.CapViewGame).Return(nil)
+		gameSvc.EXPECT().FinishStoppedAtTime(mock.Anything, gameID).Return(nil)
+
+		c, _ := newGameScopedContext(userID, eventID, gameID)
+		NewHandler(eventSvc, gameSvc).TimeUp(c)
+
+		assert.Equal(t, http.StatusNoContent, c.Writer.Status())
+	})
+
+	t.Run("a hidden table is forbidden", func(t *testing.T) {
+		eventSvc := NewMockEventService(t)
+		eventSvc.EXPECT().HasCapability(mock.Anything, eventID, userID, gameID, models.CapViewGame).Return(models.ErrEventForbidden)
+
+		c, w := newGameScopedContext(userID, eventID, gameID)
+		NewHandler(eventSvc, NewMockGameService(t)).TimeUp(c)
+
+		assert.Equal(t, http.StatusForbidden, w.Code)
+	})
+}

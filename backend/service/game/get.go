@@ -52,35 +52,57 @@ func (s *Service) load(ctx context.Context, gameID int) (GameEngine, []models.Ro
 	if err != nil {
 		return nil, nil, fmt.Errorf("get time limit: %w", err)
 	}
-	timeUp := timeUpRule(g, limit)
+	applied, err := replay(g, roundLogs, limit)
+	if err != nil {
+		return nil, nil, err
+	}
+	return g, applied, nil
+}
 
+// replay applies the stored log to g with the tour's time limit and returns
+// the log the game is rebuilt from: entries the rules don't count (after the
+// game has ended) are left out of it.
+func replay(g GameEngine, roundLogs []models.RoundLog, limit *models.GameTimeLimit) ([]models.RoundLog, error) {
+	timeUp := timeUpRule(g, limit)
+	applied := make([]models.RoundLog, 0, len(roundLogs))
 	for _, log := range roundLogs {
 		// The first entry after the time is up: the rule applies from the
 		// hand that was in progress then.
 		if limit != nil && log.CreatedAt.After(limit.EndsAt) {
 			if err := timeUp(); err != nil {
-				return nil, nil, err
+				return nil, err
 			}
 		}
-		switch log.Outcome {
-		case models.FalseMahjong:
-			err = g.FalseMahjong(log.Loser, log.Value, log.ForceNextRound)
-		case models.Penalty:
-			err = g.Penalty(log.Loser, log.Value, log.ForceNextRound)
-		default:
-			err = g.EnterRoundResult(log.Outcome, log.Value, log.Loser, log.Winner)
+		// An entry after the game has ended (the time is up with "the game
+		// ends at once", or the last hand is played) doesn't count and isn't
+		// replayed: the hand in progress doesn't count with TimeUpStopNow,
+		// and no later entries fit the rules.
+		if !g.IsLive() {
+			break
 		}
-		if err != nil {
-			return nil, nil, fmt.Errorf("log record %d game %d: %w", log.ID, gameID, err)
+		if err := applyLog(g, log); err != nil {
+			return nil, fmt.Errorf("log record %d game %d: %w", log.ID, g.ID(), err)
 		}
+		applied = append(applied, log)
 	}
 	if limit != nil && time.Now().After(limit.EndsAt) {
 		if err := timeUp(); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 	}
+	return applied, nil
+}
 
-	return g, roundLogs, nil
+// applyLog applies one stored round log entry to g.
+func applyLog(g GameEngine, log models.RoundLog) error {
+	switch log.Outcome {
+	case models.FalseMahjong:
+		return g.FalseMahjong(log.Loser, log.Value, log.ForceNextRound)
+	case models.Penalty:
+		return g.Penalty(log.Loser, log.Value, log.ForceNextRound)
+	default:
+		return g.EnterRoundResult(log.Outcome, log.Value, log.Loser, log.Winner)
+	}
 }
 
 // timeUpRule returns what happens to g once its tour's time is up, applied
@@ -108,14 +130,32 @@ func timeUpRule(g GameEngine, limit *models.GameTimeLimit) func() error {
 }
 
 // gameTimer is the timer a table shows for a started tournament game; nil
-// without a time limit.
+// without a time limit. Its Now is the server's time, so a table counts down
+// from it whatever the device's clock says. LastHand is the hand after which
+// the game ends if the time is up now (0 with TimeUpStopNow): the hand in
+// progress, or it and ExtraHands more, capped by the game's rules; once the
+// time is up it is the limit the rule set.
 func gameTimer(g GameEngine, limit *models.GameTimeLimit) *models.GameTimer {
 	if limit == nil {
 		return nil
 	}
-	timer := &models.GameTimer{EndsAt: limit.EndsAt, TimeUp: limit.TimeUp, Stopped: g.StoppedAtTime()}
-	if time.Now().After(limit.EndsAt) && !timer.Stopped {
+	now := time.Now().UTC()
+	timer := &models.GameTimer{EndsAt: limit.EndsAt, Now: now, TimeUp: limit.TimeUp, Stopped: g.StoppedAtTime()}
+	switch {
+	case timer.Stopped:
+		return timer
+	case now.After(limit.EndsAt):
 		timer.LastHand = g.LastHand()
+		return timer
+	case limit.TimeUp == models.TimeUpStopNow:
+		return timer
+	}
+	timer.LastHand = g.Round()
+	if limit.TimeUp == models.TimeUpExtraHands {
+		timer.LastHand += limit.ExtraHands
+	}
+	if hands := g.Rules().Hands; timer.LastHand > hands {
+		timer.LastHand = hands
 	}
 	return timer
 }

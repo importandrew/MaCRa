@@ -170,8 +170,7 @@ const en = {
     invalid_seating: 'Unknown seating method',
     tables_still_playing: '{{playing}} tables are still playing',
     tour_finished: 'The tour is finished: its entries can no longer be undone',
-    time_is_up:
-      'Time is up: the game ends at once. Finish it from the table menu.',
+    time_is_up: 'Time is up: the game is over',
     setting_frozen: 'This setting can no longer change',
     invalid_extra_minutes: 'The time to add is out of range',
   },
@@ -231,9 +230,8 @@ const en = {
   },
   timer: {
     left: 'Time left',
-    up: 'Time is up. Tap Refresh.',
+    up: 'Time is up',
     lastHand: 'Time is up: {{hand}} is the last hand',
-    stopped: 'Time is up: the game is over. Finish it from the menu.',
   },
   tours: {
     endsAt: 'Time is up at {{time}}.',

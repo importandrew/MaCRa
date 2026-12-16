@@ -223,11 +223,11 @@ func (authCtx EventAuthContext) canFinishGame() bool {
 	if !authCtx.isGameLive() {
 		return false
 	}
-	// In a tournament nobody finishes a game early; a game stopped at its
-	// tour's time is finished by its table or a referee.
+	// In a tournament nobody finishes a game: one stopped at its tour's
+	// time is ended by the server when the rule of time applies, not by a
+	// player or a referee.
 	if authCtx.Event.Type == models.EventTournament {
-		return authCtx.Game.StoppedAtTime &&
-			(authCtx.IsSeatedInGame || authCtx.hasRole(models.EventReferee))
+		return false
 	}
 	if !slices.Contains(models.AllowsFinishGameInEvent, authCtx.Event.Type) {
 		return false

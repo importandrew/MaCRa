@@ -23,10 +23,28 @@ const ALTERNATE_MS = 20_000;
 type View = 'auto' | 'seating' | 'rating';
 
 // TourHeader is the screen's top line: the tour and its state, and the
-// countdown while it is live.
-function TourHeader({ state, now }: { state: TourState; now: number }) {
+// countdown while it is live. The countdown starts from the server's now in
+// the tour state (not from the device's clock) and ticks with performance.now
+// (which the device's clock changes don't affect). Give it the key state.now
+// so a fresh snapshot from the server re-anchors the countdown.
+function TourHeader({ state }: { state: TourState }) {
   const { t } = useTranslation();
   const tour = state.current;
+  const endsAt =
+    tour?.status === 'live' && tour.started_at && tour.minutes
+      ? new Date(tour.started_at).getTime() + tour.minutes * 60_000
+      : null;
+  const [anchor] = useState(() => ({
+    left: endsAt != null ? endsAt - new Date(state.now).getTime() : 0,
+    at: performance.now(),
+  }));
+  const [tick, setTick] = useState(() => performance.now());
+  useEffect(() => {
+    if (endsAt == null) return;
+    const id = window.setInterval(() => setTick(performance.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [endsAt]);
+
   if (!tour || tour.status === 'draft') {
     return (
       <p className="text-[1.6em] font-semibold">
@@ -37,9 +55,8 @@ function TourHeader({ state, now }: { state: TourState; now: number }) {
 
   let clock: string | null = null;
   let isUp = false;
-  if (tour.status === 'live' && tour.started_at && tour.minutes) {
-    const left =
-      new Date(tour.started_at).getTime() + tour.minutes * 60_000 - now;
+  if (endsAt != null) {
+    const left = anchor.left - (tick - anchor.at);
     isUp = left <= 0;
     clock = isUp ? t('screen.timeUp') : formatLeft(left);
   }
@@ -229,7 +246,7 @@ export default function TournamentScreen() {
             className="flex min-h-0 flex-col gap-[1em] overflow-auto bg-background p-[1em] text-[clamp(14px,1.35vw,40px)]"
           >
             <p className="text-[0.9em] text-muted">{event.name}</p>
-            <TourHeader state={state} now={now} />
+            <TourHeader key={state.now} state={state} />
             {showRating && rating.data ? (
               <Standings rating={rating.data} />
             ) : hasSeating ? (

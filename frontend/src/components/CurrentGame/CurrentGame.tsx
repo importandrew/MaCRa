@@ -3,7 +3,7 @@ import TourTimer from '../TourTimer';
 import { Button } from '@heroui/react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useFetchGameData } from '../../providers/game/gameDataApi';
+import { timeUp, useFetchGameData } from '../../providers/game/gameDataApi';
 import ContextMenu from '../ContextMenu/ContextMenu';
 import RefreshButton from '../RefreshButton';
 import LoadingTemplate from '../LoadingTemplate/LoadingTemplate';
@@ -39,10 +39,18 @@ export default function CurrentGame() {
   // open the result (or home) instead of a loading error.
   const showGameGone = useShowGameGone();
   const { selectedEventId: eventId } = useEvent();
-  // refreshTable reloads the table and returns it (null on an error).
+  // refreshTable reloads the table and returns it (null on an error). For a
+  // game stopped at its tour's time ("the game ends at once") it first asks
+  // the server to apply the rule of time: the game ends by the clock, and
+  // the refresh opens its result.
   const refreshTable = async () => {
     setIsEntryOpen(false);
-    const { data: fresh, status } = await refetch();
+    let { data: fresh, status } = await refetch();
+    if (fresh?.timer?.stopped && eventId) {
+      if (await timeUp(eventId, fresh.id)) {
+        ({ data: fresh, status } = await refetch());
+      }
+    }
     if (status === 404 && roundData && eventId) {
       await showGameGone(eventId, roundData.id);
     }
@@ -63,6 +71,9 @@ export default function CurrentGame() {
     onStale: refreshTable,
     // The refresh tells the player whether the game ended or was aborted.
     onGone: refreshTable,
+    // The time is up: the game is over, the refresh ends it and opens its
+    // result.
+    onTimeUp: refreshTable,
     onEnded: () => navigate('/last'),
   });
   const { previousScores, currentScores } = useScoreAnimation(
@@ -171,7 +182,10 @@ export default function CurrentGame() {
                 ) : (
                   <>
                     {roundData.timer && !isEntryOpen && (
-                      <TourTimer timer={roundData.timer} />
+                      <TourTimer
+                        key={`${roundData.timer.ends_at}|${roundData.timer.now}`}
+                        timer={roundData.timer}
+                      />
                     )}
                     <Button
                       size="lg"

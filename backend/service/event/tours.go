@@ -38,6 +38,8 @@ func (s *Service) Tours(ctx context.Context, eventID int) (models.TourState, err
 	if err != nil {
 		return state, err
 	}
+	// The client counts down from the server's time, not its own clock.
+	state.Now = time.Now().UTC()
 	// The tables from a file, described; the client gets only their count.
 	file := models.PlanTours{}
 	for i := range state.Plan {
