@@ -311,49 +311,40 @@ export default function EventManage() {
                     id: 'add',
                     title: t('members.addTitle'),
                     content: () => (
-                      <>
-                        <p className="text-sm text-muted mb-3">
+                      <Form
+                        onSubmit={handleAddMember}
+                        className="flex flex-col gap-4"
+                      >
+                        <p className="text-sm text-muted whitespace-pre-line">
                           {event.type === 'tournament'
-                            ? t('members.substituteRoleHint')
-                            : t('members.playerRoleHint')}
+                            ? `${t('members.addHint')}\n${t('members.refereeOnlyHint')}`
+                            : t('members.addHint')}
                         </p>
-                        <Form
-                          onSubmit={handleAddMember}
-                          className="flex flex-col gap-4"
+                        <PlayerAutocomplete
+                          label={t('members.user')}
+                          items={players}
+                          onSearch={searchPlayers}
+                          description={t('members.searchHint')}
+                          selectedKey={selectedUserId || null}
+                          onSelectionChange={(id) =>
+                            setSelectedUserId(id != null ? String(id) : '')
+                          }
+                        />
+                        <RoleCheckboxes
+                          value={selectedRoles}
+                          onChange={setSelectedRoles}
+                          eventType={event.type}
+                        />
+                        <PendingButton
+                          type="submit"
+                          variant="primary"
+                          isPending={isAddingMember}
+                          isDisabled={!selectedUserId || !selectedRoles.length}
+                          className="w-3/4 self-center"
                         >
-                          <PlayerAutocomplete
-                            label={t('members.user')}
-                            items={players}
-                            onSearch={searchPlayers}
-                            description={t('members.searchHint')}
-                            selectedKey={selectedUserId || null}
-                            onSelectionChange={(id) =>
-                              setSelectedUserId(id != null ? String(id) : '')
-                            }
-                          />
-                          <RoleCheckboxes
-                            value={selectedRoles}
-                            onChange={setSelectedRoles}
-                            eventType={event.type}
-                          />
-                          {event.type === 'tournament' && (
-                            <p className="text-sm text-muted">
-                              {t('members.refereeRunsTournamentHint')}
-                            </p>
-                          )}
-                          <PendingButton
-                            type="submit"
-                            variant="primary"
-                            isPending={isAddingMember}
-                            isDisabled={
-                              !selectedUserId || !selectedRoles.length
-                            }
-                            className="w-3/4 self-center"
-                          >
-                            {t('members.add')}
-                          </PendingButton>
-                        </Form>
-                      </>
+                          {t('members.add')}
+                        </PendingButton>
+                      </Form>
                     ),
                   },
                 ]),
