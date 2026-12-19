@@ -14,6 +14,26 @@ const ru: Messages = {
     selectEvent: 'Выбрать событие',
     switchEvent: 'Сменить событие',
   },
+  noGame: {
+    noneTitle: 'Сейчас у вас нет игры',
+    noneText: 'Начните новую игру или посмотрите последнюю.',
+    waitingTitle: 'Тур ещё не начался',
+    waitingText: 'Ваш стол появится здесь, когда судья опубликует рассадку.',
+    betweenToursTitle: 'Тур завершён',
+    betweenToursText:
+      'Ждите рассадку следующего тура — ваш стол появится здесь.',
+    allToursTitle: 'Все туры сыграны',
+    allToursText: 'Ждите, когда организатор завершит турнир.',
+    gameOverTitle: 'Ваша игра в этом туре завершена',
+    gameOverText: 'Ждите окончания тура.',
+    replacedTitle: 'Ваше место занимает замена',
+    replacedText: 'За вашим столом сейчас играет {{name}}.',
+    withdrawnTitle: 'Вы снялись с турнира',
+    withdrawnText: 'Сыгранные игры остались в рейтинге.',
+    finishedTitle: 'Турнир завершён',
+    finishedText: 'Итоги — в рейтинге.',
+    openTable: 'Открыть стол',
+  },
   landing: {
     rating: 'Рейтинг',
     liveGames: 'Идущие игры',
@@ -891,6 +911,9 @@ const ru: Messages = {
     notFound: 'Ошибка: игра не найдена',
     notAvailable: 'Игра недоступна',
     notLiveOrFinished: 'Эта игра не идёт и не завершена.',
+    liveHiddenTitle: 'Игра идёт',
+    liveHiddenText:
+      'Столы идущего тура скрыты, пока вы не завершите свою игру в этом туре.',
   },
   fans: {
     table: 'Список фанов',
@@ -951,6 +974,7 @@ const ru: Messages = {
   },
   result: {
     table: 'Результаты игры',
+    noGamesYet: 'Сыгранных игр пока нет',
     name: 'ИМЯ',
     showChart: 'Показать график',
     hideChart: 'Скрыть график',

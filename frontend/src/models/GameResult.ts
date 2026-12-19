@@ -71,7 +71,24 @@ export interface PreparedRoundLog {
   score_changes: [number, number, number, number] | null;
 }
 
+// Why a player has no current game in a tournament (GET /event/:id/main
+// while has_current is false).
+export type NoGameReason =
+  | 'waiting'
+  | 'between_tours'
+  | 'all_tours'
+  | 'game_ended'
+  | 'replaced'
+  | 'withdrawn'
+  | 'finished'
+  | 'not_player';
+
 export interface PlayerStatus {
   has_last: boolean;
   has_current: boolean;
+  no_game?: NoGameReason;
+  // sitter: the substitute at the player's seat (no_game === 'replaced').
+  sitter?: string;
+  // game_id: the player's game in the current tour (replaced, game_ended).
+  game_id?: number;
 }
