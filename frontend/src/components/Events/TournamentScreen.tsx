@@ -24,6 +24,10 @@ type View = 'auto' | 'seating' | 'rating' | 'timer';
 
 // ROW_EM: the height of one rating row; the columns are computed from it.
 const ROW_EM = 1.75;
+// RATING_MIN_PX: the smallest rating type the automatic fit shrinks to;
+// RATING_STEP: how much one step of the fit shrinks the type.
+const RATING_MIN_PX = 14;
+const RATING_STEP = 0.05;
 
 // useTourClock returns the live tour's time left, ticking with
 // performance.now (which the device's clock changes don't affect). The
@@ -214,46 +218,76 @@ function Seating({ state }: { state: TourState }) {
 }
 
 // Standings is the rating after the last finished tour: place, name, TP,
-// GP. It starts in one column; when the rows don't fit the available height
-// they flow into as many equal-width columns as needed (2, 3, ...), so the
-// whole rating fits a hall screen without scrolling.
+// GP. All players stay on one screen without scrolling: the columns fill the
+// available height, and when names don't fit their columns the type is
+// shrunk step by step (down to RATING_MIN_PX), giving the rows more room
+// per column and reducing the number of columns until the names fit.
 function Standings({ rating }: { rating: TourRating }) {
   const { t } = useTranslation();
   const last = rating.tours[rating.tours.length - 1];
   const ranked = rating.rows.filter((row) => row.rank != null);
+  const sectionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const [grid, setGrid] = useState({ rows: 1, cols: 1 });
+  const [scale, setScale] = useState(1);
+  const [layoutTick, setLayoutTick] = useState(0);
+
+  // Re-measure when the screen changes size (window resize, full screen),
+  // starting again from the base size so a larger screen gets larger type.
+  const boxRef = useRef<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const box = {
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+      };
+      const prev = boxRef.current;
+      boxRef.current = box;
+      if (!prev) return;
+      if (prev.width === box.width && prev.height === box.height) return;
+      setScale(1);
+      setLayoutTick((tick) => tick + 1);
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
+    const section = sectionRef.current;
     const list = listRef.current;
-    if (!list) return;
-    const measure = () => {
-      const height = list.getBoundingClientRect().height;
-      const fontSize = parseFloat(getComputedStyle(list).fontSize) || 16;
-      const rowHeight = fontSize * ROW_EM;
-      const rows = Math.max(1, Math.floor(height / rowHeight));
-      const cols = Math.max(1, Math.ceil(ranked.length / rows));
-      setGrid((prev) =>
-        prev.rows === rows && prev.cols === cols ? prev : { rows, cols }
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [ranked.length]);
+    if (!section || !list) return;
+    const baseFont = parseFloat(getComputedStyle(section).fontSize) || 16;
+    const fontSize = parseFloat(getComputedStyle(list).fontSize) || baseFont;
+    const height = list.getBoundingClientRect().height;
+    const rowHeight = fontSize * ROW_EM;
+    const rows = Math.max(1, Math.floor(height / rowHeight));
+    const cols = Math.max(1, Math.ceil(ranked.length / rows));
+    if (grid.rows !== rows || grid.cols !== cols) {
+      setGrid({ rows, cols });
+      return;
+    }
+    const names = list.querySelectorAll<HTMLElement>('[data-rating-name]');
+    const isCut = [...names].some(
+      (name) => name.scrollWidth > name.clientWidth + 0.5
+    );
+    if (!isCut) return;
+    const minScale = Math.min(1, Math.max(0.35, RATING_MIN_PX / baseFont));
+    if (scale > minScale + 0.001) {
+      setScale(Math.max(minScale, scale - RATING_STEP));
+    }
+  }, [ranked.length, grid.rows, grid.cols, scale, layoutTick]);
 
   if (last == null) return null;
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-[0.5em]">
-      <h2 className="shrink-0 text-[1.2em] font-semibold">
-        {t('tourRating.after', { n: last })}
-      </h2>
+    <section ref={sectionRef} className="flex min-h-0 flex-1 flex-col">
       <ol
         ref={listRef}
         aria-label={t('events.rating')}
-        className="grid min-h-0 flex-1 content-start gap-x-[1.5em] overflow-hidden tabular-nums"
+        className="grid min-h-0 flex-1 content-start gap-x-[1em] overflow-hidden tabular-nums"
         style={{
+          fontSize: `${scale}em`,
           gridAutoFlow: 'column',
           gridTemplateRows: `repeat(${grid.rows}, ${ROW_EM}em)`,
           gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
@@ -262,16 +296,22 @@ function Standings({ rating }: { rating: TourRating }) {
         {ranked.map((row) => (
           <li
             key={row.player_id}
-            className="flex min-w-0 items-center gap-[0.5em] border-b border-border"
+            className="flex min-w-0 items-center gap-[0.4em] border-b border-border"
           >
-            <span className="w-[2em] shrink-0 text-end text-muted">
+            <span className="w-[1.6em] shrink-0 text-end text-muted">
               {row.rank}
             </span>
-            <span className="min-w-0 flex-1 truncate">{row.name}</span>
-            <span className="w-[2.5em] shrink-0 text-end font-semibold">
+            <span
+              data-rating-name
+              className="min-w-0 flex-1 truncate"
+              title={row.name}
+            >
+              {row.name}
+            </span>
+            <span className="w-[2.2em] shrink-0 text-end font-semibold">
               {row.tp}
             </span>
-            <span className="w-[3em] shrink-0 text-end text-muted">
+            <span className="w-[2.8em] shrink-0 text-end text-muted">
               {row.gp}
             </span>
           </li>
@@ -374,7 +414,7 @@ export default function TournamentScreen() {
             {showTimer ? (
               <TourTimer key={state.now} state={state} />
             ) : showRating && rating.data ? (
-              <Standings rating={rating.data} />
+              <Standings key={rating.data.rows.length} rating={rating.data} />
             ) : hasSeating ? (
               <Seating state={state} />
             ) : (
