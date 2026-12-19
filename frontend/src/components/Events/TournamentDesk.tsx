@@ -115,32 +115,25 @@ export default function TournamentDesk() {
                 title: t('tournamentDesk.sections.seating'),
                 content: () =>
                   tours.data ? (
-                    <ToursCard
-                      eventId={eventId}
-                      state={tours.data}
-                      isDrawn={data.drawn}
-                      canRun={canRun}
-                      onChanged={refetchAll}
-                    />
+                    <div className="flex flex-col gap-4">
+                      <ToursCard
+                        eventId={eventId}
+                        state={tours.data}
+                        isDrawn={data.drawn}
+                        canRun={canRun}
+                        onChanged={refetchAll}
+                      />
+                      {status !== 'finished' && (
+                        <TourPlanCard
+                          eventId={eventId}
+                          state={tours.data}
+                          canRun={canRun}
+                          onChanged={refetchAll}
+                        />
+                      )}
+                    </div>
                   ) : null,
               },
-              ...(status !== 'finished'
-                ? [
-                    {
-                      id: 'plan',
-                      title: t('tourPlan.title'),
-                      content: () =>
-                        tours.data ? (
-                          <TourPlanCard
-                            eventId={eventId}
-                            state={tours.data}
-                            canRun={canRun}
-                            onChanged={refetchAll}
-                          />
-                        ) : null,
-                    },
-                  ]
-                : []),
               {
                 id: 'tables',
                 title: t('tournamentDesk.sections.tables'),
