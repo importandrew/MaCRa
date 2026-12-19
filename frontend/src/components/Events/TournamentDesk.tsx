@@ -102,7 +102,7 @@ export default function TournamentDesk() {
           <LinkButton
             to={`/event/${eventId}/screen`}
             variant="secondary"
-            className="self-start"
+            className="self-center"
           >
             {t('screen.open')}
           </LinkButton>

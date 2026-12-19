@@ -746,7 +746,12 @@ const en = {
   screen: {
     open: 'Common screen',
     viewLabel: 'What the screen shows',
-    view: { auto: 'Auto', seating: 'Seating', rating: 'Rating' },
+    view: {
+      auto: 'Auto',
+      seating: 'Seating',
+      rating: 'Rating',
+      timer: 'Timer',
+    },
     fullScreen: 'Full screen',
     tour: 'Tour {{n}}',
     status: {

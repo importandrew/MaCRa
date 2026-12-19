@@ -773,7 +773,12 @@ const ru: Messages = {
   screen: {
     open: 'Общий экран',
     viewLabel: 'Что показывает экран',
-    view: { auto: 'Авто', seating: 'Рассадка', rating: 'Рейтинг' },
+    view: {
+      auto: 'Авто',
+      seating: 'Рассадка',
+      rating: 'Рейтинг',
+      timer: 'Таймер',
+    },
     fullScreen: 'На весь экран',
     tour: 'Тур {{n}}',
     status: {
