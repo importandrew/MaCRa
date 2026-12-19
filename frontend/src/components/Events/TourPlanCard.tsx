@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Modal, useOverlayState } from '@heroui/react';
+import { Button, Modal, useOverlayState } from '@heroui/react';
 import { useRef, useState } from 'react';
 import type { Seating, TourPlan, TourState } from '../../models/Tour';
 import { useSubmitOnce } from '../../hooks/useSubmitOnce';
@@ -67,7 +67,9 @@ export default function TourPlanCard({
       tour,
       seating: {
         seating: tour.seating,
-        step: tour.seating_step ?? undefined,
+        step:
+          tour.seating_step ??
+          (tour.seating === 'interval' ? tableCount : undefined),
         avoid_repeats: tour.avoid_repeats,
       },
     });
@@ -76,11 +78,11 @@ export default function TourPlanCard({
     runSave(async () => {
       if (!editing) return;
       const { seating } = editing;
+      // An interval step is always explicit (the number of tables unless
+      // chosen); never more than the tour's tables.
       const step =
-        seating.seating === 'interval' &&
-        seating.step != null &&
-        seating.step < tableCount
-          ? seating.step
+        seating.seating === 'interval'
+          ? Math.min(seating.step ?? tableCount, tableCount)
           : undefined;
       if (
         await setTourPlan(eventId, editing.tour.number, { ...seating, step })
@@ -116,8 +118,8 @@ export default function TourPlanCard({
     });
 
   return (
-    <Card>
-      <Card.Content className="gap-3">
+    <>
+      <div className="flex flex-col gap-3">
         <h2 className="font-medium">{t('tourPlan.title')}</h2>
         <p className="text-sm text-muted">{t('tourPlan.hint')}</p>
         <ul aria-label={t('tourPlan.title')} className="flex flex-col">
@@ -135,7 +137,8 @@ export default function TourPlanCard({
                 {seatingLabel(
                   t,
                   tour.seating,
-                  tour.seating_step,
+                  tour.seating_step ??
+                    (tour.seating === 'interval' ? tableCount : null),
                   tour.avoid_repeats
                 )}
                 {tour.seated && ` · ${t('tourPlan.seated')}`}
@@ -211,7 +214,7 @@ export default function TourPlanCard({
             )}
           </>
         )}
-      </Card.Content>
+      </div>
 
       <Modal.Backdrop
         isOpen={editing != null}
@@ -262,6 +265,6 @@ export default function TourPlanCard({
         confirmText={t('tourPlan.delete')}
         confirmVariant="danger"
       />
-    </Card>
+    </>
   );
 }

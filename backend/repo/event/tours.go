@@ -370,7 +370,11 @@ func (r *Repo) tourTables(ctx context.Context, tourID int) ([]models.TourTable, 
 		SELECT g.table_number, g.id AS game_id, g.status, g.extra_minutes, gp.player_id, u.name,
 			COALESCE(tp.number, 0) AS number, tp.number IS NULL AS substitute, gp.starting_wind, gp.forfeit,
 			gs.sitter_id, su.name AS sitter_name,
-			(SELECT count(*) FROM rounds r WHERE r.game_id = g.id) AS log_size
+			(SELECT count(*) FROM rounds r WHERE r.game_id = g.id) AS log_size,
+			COALESCE((SELECT CASE WHEN r.outcome IN ('deal-in', 'self', 'draw')
+					THEN r.round_number + 1 ELSE r.round_number END
+				FROM rounds r WHERE r.game_id = g.id
+				ORDER BY r.round_number DESC, r.event_sequence DESC LIMIT 1), 1) AS current_round
 		FROM games g
 		JOIN game_players gp ON gp.game_id = g.id
 		JOIN users u ON u.id = gp.player_id
@@ -399,6 +403,7 @@ func (r *Repo) tourTables(ctx context.Context, tourID int) ([]models.TourTable, 
 		SitterID     int               `db:"sitter_id"`
 		SitterName   string            `db:"sitter_name"`
 		LogSize      int               `db:"log_size"`
+		CurrentRound int               `db:"current_round"`
 	}
 	seats, err := pgx.CollectRows(rows, pgx.RowToStructByName[seatRow])
 	if err != nil {
@@ -408,9 +413,14 @@ func (r *Repo) tourTables(ctx context.Context, tourID int) ([]models.TourTable, 
 	tables := []models.TourTable{}
 	for _, s := range seats {
 		if len(tables) == 0 || tables[len(tables)-1].Table != s.Table {
-			tables = append(tables, models.TourTable{
+			table := models.TourTable{
 				Table: s.Table, GameID: s.GameID, Status: s.Status, ExtraMinutes: s.ExtraMinutes, LogSize: s.LogSize,
-			})
+			}
+			if s.Status == models.GameLive {
+				round := models.Round{Num: s.CurrentRound, Kanji: models.RoundKanji(s.CurrentRound)}
+				table.Round = &round
+			}
+			tables = append(tables, table)
 		}
 		last := &tables[len(tables)-1]
 		seat := models.Seat{

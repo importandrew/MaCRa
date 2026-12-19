@@ -433,3 +433,52 @@ func TestAbortFirstTourReopensPreparation(t *testing.T) {
 		assert.ErrorIs(t, repo.UpdateTournament(ctx, eventID, settings), models.ErrSettingFrozen)
 	})
 }
+
+// TestTourState_currentRound checks the current hand of a live table:
+// advanced after a main outcome, unchanged by a penalty in the same round,
+// and read from the stored number after a penalty that forced the next round
+// (the engine stores the next round on it).
+func TestTourState_currentRound(t *testing.T) {
+	db, err := database.NewTestDB()
+	require.NoError(t, err)
+	defer db.Close()
+
+	db.Test(t, "current round", func(t *testing.T) {
+		ctx := context.Background()
+		repo := NewRepo(db)
+		eventID := createTestTournament(t, db)
+		require.NoError(t, repo.Draw(ctx, eventID))
+		_, err := generateAndPublish(ctx, repo, eventID)
+		require.NoError(t, err)
+		require.NoError(t, repo.StartTour(ctx, eventID))
+		state, err := repo.TourState(ctx, eventID)
+		require.NoError(t, err)
+		gameID := state.Tables[0].GameID
+		roundOf := func() models.Round {
+			state, err := repo.TourState(ctx, eventID)
+			require.NoError(t, err)
+			require.NotNil(t, state.Tables[0].Round)
+			return *state.Tables[0].Round
+		}
+		require.Equal(t, models.Round{Num: 1, Kanji: "東1"}, roundOf(), "before any entry")
+
+		conn, err := db.Acquire(ctx)
+		require.NoError(t, err)
+		defer conn.Release()
+		add := func(round int, outcome string, force bool) {
+			_, err := conn.Exec(ctx, `
+				INSERT INTO rounds(game_id, round_number, event_sequence, outcome, force_next_round, created_at)
+				VALUES($1, $2, NULL, $3, $4, now())`, gameID, round, outcome, force)
+			require.NoError(t, err)
+		}
+
+		add(1, "draw", false)
+		require.Equal(t, models.Round{Num: 2, Kanji: "東2"}, roundOf(), "after a main outcome")
+		add(2, "penalty", false)
+		require.Equal(t, models.Round{Num: 2, Kanji: "東2"}, roundOf(), "a penalty in the same round")
+		add(3, "penalty", true)
+		require.Equal(t, models.Round{Num: 3, Kanji: "東3"}, roundOf(), "after a penalty that ended the round")
+		add(3, "self", false)
+		require.Equal(t, models.Round{Num: 4, Kanji: "東4"}, roundOf(), "after the next hand")
+	})
+}
