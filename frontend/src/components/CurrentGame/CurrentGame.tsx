@@ -17,6 +17,7 @@ import { useEvent } from '../../providers/event/eventConstants';
 import { useGameCapabilities } from '../../providers/game/useGameCapabilities';
 import TableLayout from '../Table/TableLayout';
 import { useScoreAnimation } from '../Table/useScoreAnimation';
+import NoCurrentGame from './NoCurrentGame';
 
 export default function CurrentGame() {
   const { t } = useTranslation();
@@ -24,6 +25,8 @@ export default function CurrentGame() {
     data: roundData,
     isLoading,
     isError,
+    isForbidden,
+    isNotFound,
     refetch,
     setData: setRoundData,
   } = useFetchGameData();
@@ -107,9 +110,10 @@ export default function CurrentGame() {
     <LoadingTemplate
       isLoading={isLoading}
       isError={isError}
+      isForbidden={isForbidden}
       onRefresh={onRefresh}
     >
-      {roundData ? (
+      {roundData && !isNotFound ? (
         // overflow-x-clip: while a round is entered, a side seat (rotated,
         // with its +/− marks) is 88px across in a 80px column and sticks out
         // 4px on a 320px phone; clipping the avatar's edge beats a page that
@@ -236,6 +240,8 @@ export default function CurrentGame() {
             onSelectPlayer={setDeltaPlayerId}
           />
         </>
+      ) : isNotFound ? (
+        <NoCurrentGame eventId={eventId} onRefresh={onRefresh} />
       ) : null}
     </LoadingTemplate>
   );

@@ -137,12 +137,23 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
     <LoadingTemplate
       isLoading={isLoading}
       isError={isError}
-      isForbidden={isForbidden}
       subject="game"
       onRefresh={() => void onRefresh()}
       onGoHome={() => navigate('/')}
     >
-      {data && eventId && bot && right && top && left ? (
+      {isForbidden ? (
+        <div className="flex flex-col h-full w-auto my-auto justify-center items-center gap-4 px-6 text-center">
+          <p className="text-3xl">{t('game.liveHiddenTitle')}</p>
+          <p className="text-muted text-lg">{t('game.liveHiddenText')}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            onPress={() => navigate('/')}
+          >
+            {t('common.goHome')}
+          </Button>
+        </div>
+      ) : data && eventId && bot && right && top && left ? (
         // overflow-x-clip: while a penalty is entered, a side seat with its −
         // mark sticks out a few px on a 320px phone, as at the table
         // (CurrentGame).

@@ -16,6 +16,27 @@ const en = {
     selectEvent: 'Select event',
     switchEvent: 'Switch event',
   },
+  noGame: {
+    noneTitle: 'No game right now',
+    noneText: 'Start a new game or look at your last one.',
+    waitingTitle: 'The tour has not started yet',
+    waitingText:
+      'Your table will appear here when the referee publishes the seating.',
+    betweenToursTitle: 'The tour is finished',
+    betweenToursText:
+      'Wait for the seating of the next tour: your table will appear here.',
+    allToursTitle: 'All tours are played',
+    allToursText: 'Wait for the organizer to finish the tournament.',
+    gameOverTitle: 'Your game in this tour is over',
+    gameOverText: 'Wait for the tour to finish.',
+    replacedTitle: 'A substitute is playing at your seat',
+    replacedText: '{{name}} is playing at your table now.',
+    withdrawnTitle: 'You withdrew from the tournament',
+    withdrawnText: 'Your played games stay in the rating.',
+    finishedTitle: 'The tournament is finished',
+    finishedText: 'The standings are in the rating.',
+    openTable: 'Open the table',
+  },
   landing: {
     rating: 'Rating',
     liveGames: 'Live games',
@@ -864,6 +885,9 @@ const en = {
     notFound: 'Error: game not found',
     notAvailable: 'Game not available',
     notLiveOrFinished: 'This game is not live or finished.',
+    liveHiddenTitle: 'The game is in progress',
+    liveHiddenText:
+      'The tables of a live tour are hidden until your own game in it is finished.',
   },
   fans: {
     table: 'Fans list',
@@ -923,6 +947,7 @@ const en = {
   },
   result: {
     table: 'Game results table',
+    noGamesYet: 'No finished games yet',
     name: 'NAME',
     showChart: 'Show chart',
     hideChart: 'Hide chart',
