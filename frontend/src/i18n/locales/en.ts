@@ -424,7 +424,7 @@ const en = {
     withdrewMark: 'withdrew',
   },
   tournament: {
-    timeUpFrozen: 'The first tour has started: this can no longer change.',
+    timeUpFrozen: 'Can’t change after the first tour has started.',
     title: 'Tournament',
     hint: 'Tours and their length, and what happens when a tour’s time is up.',
     tours: 'Tours',
@@ -563,7 +563,7 @@ const en = {
     minHandRange: 'From {{min}} to {{max}}',
     editableHint:
       'The rules can change only until the first game: all games of the rating follow the same rules.',
-    frozen: 'The event already has games: its rules can no longer change.',
+    frozen: 'Can’t change once any game has been played.',
     finishedReadOnly: 'The event is finished: its rules can no longer change.',
     saved: 'Rules saved',
     handsCount_one: '{{count}} hand',
@@ -686,11 +686,9 @@ const en = {
     title: 'Members',
     titleWithCount: 'Members [{{n}}]',
     addTitle: 'Add members',
-    substituteRoleHint:
-      'A substitute plays only where a referee seats them; a member is either a player or a substitute.',
-    playerRoleHint: 'All 4 players need the player role to start a game.',
-    refereeRunsTournamentHint:
-      'Only a referee can run the tournament: give the “Referee” role.',
+    addHint:
+      'A member can’t be both a player and a substitute.\nA substitute doesn’t play until a referee seats them at a table.',
+    refereeOnlyHint: 'Only a referee can run the tournament.',
     user: 'User',
     roles: 'Roles',
     add: 'Add member',
