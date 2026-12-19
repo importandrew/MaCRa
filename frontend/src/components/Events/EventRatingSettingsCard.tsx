@@ -48,55 +48,50 @@ export default function EventRatingSettingsCard({
   };
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">{t('eventSettings.ratingHint')}</p>
-        <Form
-          id="event-rating-form"
-          onSubmit={handleSave}
-          className="flex flex-col gap-4"
-        >
-          <div className="flex flex-col gap-1.5">
-            <p className="text-sm">{t('eventSettings.minRatingGames')}</p>
-            {isFinished ? (
-              <p>{minGames}</p>
-            ) : (
-              <>
-                <ValueStepper
-                  label={t('eventSettings.minRatingGames')}
-                  value={minGames}
-                  min={MIN_MIN_RATING_GAMES}
-                  onChange={setDraft}
-                />
-                <p
-                  className={`text-xs text-center ${
-                    minGames > MAX_MIN_RATING_GAMES
-                      ? 'text-danger'
-                      : 'text-muted'
-                  }`}
-                >
-                  {t('eventSettings.minRatingGamesRange', {
-                    min: MIN_MIN_RATING_GAMES,
-                    max: MAX_MIN_RATING_GAMES,
-                  })}
-                </p>
-              </>
-            )}
-          </div>
-        </Form>
-      </div>
-      {!isFinished && (
-        <PendingButton
-          type="submit"
-          form="event-rating-form"
-          variant="primary"
-          isPending={isPending}
-          isDisabled={!isChanged || !inRange}
-          className="w-3/4 self-center"
-        >
-          {t('eventSettings.save')}
-        </PendingButton>
-      )}
-    </>
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">{t('eventSettings.ratingHint')}</p>
+      <Form
+        id="event-rating-form"
+        onSubmit={handleSave}
+        className="flex flex-col gap-4"
+      >
+        <div className="flex flex-col gap-1.5">
+          <p className="text-sm">{t('eventSettings.minRatingGames')}</p>
+          {isFinished ? (
+            <p>{minGames}</p>
+          ) : (
+            <>
+              <ValueStepper
+                label={t('eventSettings.minRatingGames')}
+                value={minGames}
+                min={MIN_MIN_RATING_GAMES}
+                onChange={setDraft}
+              />
+              <p
+                className={`text-xs text-center ${
+                  minGames > MAX_MIN_RATING_GAMES ? 'text-danger' : 'text-muted'
+                }`}
+              >
+                {t('eventSettings.minRatingGamesRange', {
+                  min: MIN_MIN_RATING_GAMES,
+                  max: MAX_MIN_RATING_GAMES,
+                })}
+              </p>
+            </>
+          )}
+        </div>
+        {!isFinished && (
+          <PendingButton
+            type="submit"
+            variant="primary"
+            isPending={isPending}
+            isDisabled={!isChanged || !inRange}
+            className="w-3/4 self-center"
+          >
+            {t('common.save')}
+          </PendingButton>
+        )}
+      </Form>
+    </div>
   );
 }

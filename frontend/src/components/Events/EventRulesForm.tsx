@@ -47,39 +47,36 @@ export default function EventRulesForm({
   };
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">
-          {isFinished
-            ? t('rules.finishedReadOnly')
-            : event.rules_frozen
-              ? t('rules.frozen')
-              : t('rules.editableHint')}
-        </p>
-        <Form
-          id="event-rules-form"
-          onSubmit={handleSave}
-          className="flex flex-col gap-4"
-        >
-          <GameRulesFields
-            value={rules}
-            onChange={setDraft}
-            isReadOnly={isReadOnly}
-          />
-        </Form>
-      </div>
-      {!isReadOnly && (
-        <PendingButton
-          type="submit"
-          form="event-rules-form"
-          variant="primary"
-          isPending={isPending}
-          isDisabled={!isValidRules(rules) || sameRules(rules, event.rules)}
-          className="w-3/4 self-center"
-        >
-          {t('rules.save')}
-        </PendingButton>
-      )}
-    </>
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">
+        {isFinished
+          ? t('rules.finishedReadOnly')
+          : event.rules_frozen
+            ? t('rules.frozen')
+            : t('rules.editableHint')}
+      </p>
+      <Form
+        id="event-rules-form"
+        onSubmit={handleSave}
+        className="flex flex-col gap-4"
+      >
+        <GameRulesFields
+          value={rules}
+          onChange={setDraft}
+          isReadOnly={isReadOnly}
+        />
+        {!isReadOnly && (
+          <PendingButton
+            type="submit"
+            variant="primary"
+            isPending={isPending}
+            isDisabled={!isValidRules(rules) || sameRules(rules, event.rules)}
+            className="w-3/4 self-center"
+          >
+            {t('common.save')}
+          </PendingButton>
+        )}
+      </Form>
+    </div>
   );
 }

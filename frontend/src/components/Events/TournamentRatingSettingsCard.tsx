@@ -60,38 +60,35 @@ export default function TournamentRatingSettingsCard({
   };
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <Form
-          id="tournament-rating-form"
-          onSubmit={handleSave}
-          className="flex flex-col gap-4"
-        >
-          <SettingRadios
-            label={t('tournament.tiesLabel')}
-            options={TIES_CHOICES}
-            value={tiesChoice(settings)}
-            onChange={(choice) => setDraft(withTies(settings, choice))}
-            isDisabled={isFinished}
-            optionLabel={(option) => t(`tournament.ties.${option}`)}
-          />
-          {settings.ties === 'break' && (
-            <p className="text-xs text-muted">{t('tournament.tiesHint')}</p>
-          )}
-        </Form>
-      </div>
-      {!isFinished && (
-        <PendingButton
-          type="submit"
-          form="tournament-rating-form"
-          variant="primary"
-          isPending={isPending}
-          isDisabled={!isChanged}
-          className="w-3/4 self-center"
-        >
-          {t('tournament.save')}
-        </PendingButton>
-      )}
-    </>
+    <div className="flex flex-col gap-4">
+      <Form
+        id="tournament-rating-form"
+        onSubmit={handleSave}
+        className="flex flex-col gap-4"
+      >
+        <SettingRadios
+          label={t('tournament.tiesLabel')}
+          options={TIES_CHOICES}
+          value={tiesChoice(settings)}
+          onChange={(choice) => setDraft(withTies(settings, choice))}
+          isDisabled={isFinished}
+          optionLabel={(option) => t(`tournament.ties.${option}`)}
+        />
+        {settings.ties === 'break' && (
+          <p className="text-xs text-muted">{t('tournament.tiesHint')}</p>
+        )}
+        {!isFinished && (
+          <PendingButton
+            type="submit"
+            variant="primary"
+            isPending={isPending}
+            isDisabled={!isChanged}
+            className="w-3/4 self-center"
+          >
+            {t('common.save')}
+          </PendingButton>
+        )}
+      </Form>
+    </div>
   );
 }

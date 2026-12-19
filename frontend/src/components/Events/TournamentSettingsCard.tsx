@@ -73,102 +73,97 @@ export default function TournamentSettingsCard({
   };
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">{t('tournament.hint')}</p>
-        <Form
-          id="tournament-settings-form"
-          onSubmit={handleSave}
-          className="flex flex-col gap-4"
-        >
-          {isFinished ? (
-            <p>
-              {t('tournament.summary', {
-                count: settings.tours,
-                minutes: settings.tour_minutes,
-              })}
-            </p>
-          ) : (
-            <>
-              <p className="text-sm">{t('tournament.tours')}</p>
-              <ListStepper
-                label={t('tournament.tours')}
-                values={range(MIN_TOURS, MAX_TOURS)}
-                value={settings.tours}
-                onChange={(tours) => setDraft({ ...settings, tours })}
-              />
-              <div className="flex flex-col gap-1.5">
-                <p className="text-sm">{t('tournament.tourMinutes')}</p>
-                <ValueStepper
-                  label={t('tournament.tourMinutes')}
-                  value={settings.tour_minutes}
-                  min={MIN_TOUR_MINUTES}
-                  onChange={(tour_minutes) =>
-                    setDraft({ ...settings, tour_minutes })
-                  }
-                />
-                <p
-                  className={`text-xs text-center ${
-                    settings.tour_minutes > MAX_TOUR_MINUTES
-                      ? 'text-danger'
-                      : 'text-muted'
-                  }`}
-                >
-                  {t('tournament.tourMinutesRange', {
-                    min: MIN_TOUR_MINUTES,
-                    max: MAX_TOUR_MINUTES,
-                  })}
-                </p>
-              </div>
-            </>
-          )}
-          <SettingRadios
-            label={t('tournament.timeUpLabel')}
-            options={TIME_UP_RULES}
-            value={settings.time_up}
-            onChange={(time_up) =>
-              setDraft({
-                ...settings,
-                time_up,
-                extra_hands:
-                  time_up === 'extra_hands'
-                    ? Math.max(settings.extra_hands, MIN_EXTRA_HANDS)
-                    : 0,
-              })
-            }
-            isDisabled={isFinished || isStarted}
-            optionLabel={(option) => t(`tournament.timeUp.${option}`)}
-          />
-          {isStarted && !isFinished && (
-            <p className="text-xs text-muted">{t('tournament.timeUpFrozen')}</p>
-          )}
-          {settings.time_up === 'extra_hands' && !isFinished && !isStarted && (
-            <>
-              <p className="text-sm">{t('tournament.extraHands')}</p>
-              <ListStepper
-                label={t('tournament.extraHands')}
-                values={range(MIN_EXTRA_HANDS, MAX_EXTRA_HANDS)}
-                value={settings.extra_hands}
-                onChange={(extra_hands) =>
-                  setDraft({ ...settings, extra_hands })
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">{t('tournament.hint')}</p>
+      <Form
+        id="tournament-settings-form"
+        onSubmit={handleSave}
+        className="flex flex-col gap-4"
+      >
+        {isFinished ? (
+          <p>
+            {t('tournament.summary', {
+              count: settings.tours,
+              minutes: settings.tour_minutes,
+            })}
+          </p>
+        ) : (
+          <>
+            <p className="text-sm">{t('tournament.tours')}</p>
+            <ListStepper
+              label={t('tournament.tours')}
+              values={range(MIN_TOURS, MAX_TOURS)}
+              value={settings.tours}
+              onChange={(tours) => setDraft({ ...settings, tours })}
+            />
+            <div className="flex flex-col gap-1.5">
+              <p className="text-sm">{t('tournament.tourMinutes')}</p>
+              <ValueStepper
+                label={t('tournament.tourMinutes')}
+                value={settings.tour_minutes}
+                min={MIN_TOUR_MINUTES}
+                onChange={(tour_minutes) =>
+                  setDraft({ ...settings, tour_minutes })
                 }
               />
-            </>
-          )}
-        </Form>
-      </div>
-      {!isFinished && (
-        <PendingButton
-          type="submit"
-          form="tournament-settings-form"
-          variant="primary"
-          isPending={isPending}
-          isDisabled={!isValidTournamentSettings(settings) || !isChanged}
-          className="w-3/4 self-center"
-        >
-          {t('tournament.save')}
-        </PendingButton>
-      )}
-    </>
+              <p
+                className={`text-xs text-center ${
+                  settings.tour_minutes > MAX_TOUR_MINUTES
+                    ? 'text-danger'
+                    : 'text-muted'
+                }`}
+              >
+                {t('tournament.tourMinutesRange', {
+                  min: MIN_TOUR_MINUTES,
+                  max: MAX_TOUR_MINUTES,
+                })}
+              </p>
+            </div>
+          </>
+        )}
+        <SettingRadios
+          label={t('tournament.timeUpLabel')}
+          options={TIME_UP_RULES}
+          value={settings.time_up}
+          onChange={(time_up) =>
+            setDraft({
+              ...settings,
+              time_up,
+              extra_hands:
+                time_up === 'extra_hands'
+                  ? Math.max(settings.extra_hands, MIN_EXTRA_HANDS)
+                  : 0,
+            })
+          }
+          isDisabled={isFinished || isStarted}
+          optionLabel={(option) => t(`tournament.timeUp.${option}`)}
+        />
+        {isStarted && !isFinished && (
+          <p className="text-xs text-muted">{t('tournament.timeUpFrozen')}</p>
+        )}
+        {settings.time_up === 'extra_hands' && !isFinished && !isStarted && (
+          <>
+            <p className="text-sm">{t('tournament.extraHands')}</p>
+            <ListStepper
+              label={t('tournament.extraHands')}
+              values={range(MIN_EXTRA_HANDS, MAX_EXTRA_HANDS)}
+              value={settings.extra_hands}
+              onChange={(extra_hands) => setDraft({ ...settings, extra_hands })}
+            />
+          </>
+        )}
+        {!isFinished && (
+          <PendingButton
+            type="submit"
+            variant="primary"
+            isPending={isPending}
+            isDisabled={!isValidTournamentSettings(settings) || !isChanged}
+            className="w-3/4 self-center"
+          >
+            {t('common.save')}
+          </PendingButton>
+        )}
+      </Form>
+    </div>
   );
 }

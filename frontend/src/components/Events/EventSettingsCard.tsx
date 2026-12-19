@@ -101,77 +101,72 @@ export default function EventSettingsCard({
   };
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">
-          {isFinished
-            ? t('eventSettings.finishedReadOnly')
-            : t('eventSettings.hint')}
-        </p>
-        <p className="text-sm text-muted">
-          {isTournament
-            ? t('eventSettings.permissionsHintTournament')
-            : t('eventSettings.permissionsHint')}
-        </p>
-        <Form
-          id="event-settings-form"
-          onSubmit={handleSave}
-          className="flex flex-col gap-4"
-        >
-          {/* No one finishes or aborts a single game in a tournament:
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">
+        {isFinished
+          ? t('eventSettings.finishedReadOnly')
+          : t('eventSettings.hint')}
+      </p>
+      <p className="text-sm text-muted">
+        {isTournament
+          ? t('eventSettings.permissionsHintTournament')
+          : t('eventSettings.permissionsHint')}
+      </p>
+      <Form
+        id="event-settings-form"
+        onSubmit={handleSave}
+        className="flex flex-col gap-4"
+      >
+        {/* No one finishes or aborts a single game in a tournament:
               referees abort whole tours. */}
-          {!isTournament && (
-            <>
-              <SettingRadios
-                label={t('eventSettings.finishGame')}
-                options={FINISH_GAME_OPTIONS}
-                value={settings.finish_game}
-                onChange={(finish_game) =>
-                  setDraft({ ...settings, finish_game })
-                }
-                isDisabled={isFinished}
-                optionLabel={(option) => t(`eventSettings.finish.${option}`)}
-              />
-              <SettingRadios
-                label={t('eventSettings.abortGame')}
-                options={ABORT_GAME_OPTIONS}
-                value={settings.abort_game}
-                onChange={(abort_game) => setDraft({ ...settings, abort_game })}
-                isDisabled={isFinished}
-                optionLabel={(option) => t(`eventSettings.abort.${option}`)}
-              />
-            </>
-          )}
-          <SettingRadios
-            label={t('eventSettings.undoRound')}
-            options={UNDO_ROUND_OPTIONS}
-            value={settings.undo_round}
-            onChange={(undo_round) => setDraft({ ...settings, undo_round })}
-            isDisabled={isFinished}
-            optionLabel={(option) => t(`eventSettings.undo.${option}`)}
-          />
-          <SettingRadios
-            label={t('eventSettings.penalties')}
-            options={PENALTIES_OPTIONS}
-            value={settings.penalties}
-            onChange={(penalties) => setDraft({ ...settings, penalties })}
-            isDisabled={isFinished}
-            optionLabel={(option) => t(`eventSettings.penaltiesBy.${option}`)}
-          />
-        </Form>
-      </div>
-      {!isFinished && (
-        <PendingButton
-          type="submit"
-          form="event-settings-form"
-          variant="primary"
-          isPending={isPending}
-          isDisabled={!isChanged}
-          className="w-3/4 self-center"
-        >
-          {t('eventSettings.save')}
-        </PendingButton>
-      )}
-    </>
+        {!isTournament && (
+          <>
+            <SettingRadios
+              label={t('eventSettings.finishGame')}
+              options={FINISH_GAME_OPTIONS}
+              value={settings.finish_game}
+              onChange={(finish_game) => setDraft({ ...settings, finish_game })}
+              isDisabled={isFinished}
+              optionLabel={(option) => t(`eventSettings.finish.${option}`)}
+            />
+            <SettingRadios
+              label={t('eventSettings.abortGame')}
+              options={ABORT_GAME_OPTIONS}
+              value={settings.abort_game}
+              onChange={(abort_game) => setDraft({ ...settings, abort_game })}
+              isDisabled={isFinished}
+              optionLabel={(option) => t(`eventSettings.abort.${option}`)}
+            />
+          </>
+        )}
+        <SettingRadios
+          label={t('eventSettings.undoRound')}
+          options={UNDO_ROUND_OPTIONS}
+          value={settings.undo_round}
+          onChange={(undo_round) => setDraft({ ...settings, undo_round })}
+          isDisabled={isFinished}
+          optionLabel={(option) => t(`eventSettings.undo.${option}`)}
+        />
+        <SettingRadios
+          label={t('eventSettings.penalties')}
+          options={PENALTIES_OPTIONS}
+          value={settings.penalties}
+          onChange={(penalties) => setDraft({ ...settings, penalties })}
+          isDisabled={isFinished}
+          optionLabel={(option) => t(`eventSettings.penaltiesBy.${option}`)}
+        />
+        {!isFinished && (
+          <PendingButton
+            type="submit"
+            variant="primary"
+            isPending={isPending}
+            isDisabled={!isChanged}
+            className="w-3/4 self-center"
+          >
+            {t('common.save')}
+          </PendingButton>
+        )}
+      </Form>
+    </div>
   );
 }

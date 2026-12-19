@@ -419,7 +419,7 @@ const en = {
     withdraw: 'Withdraw',
     withdrawTitle: 'Withdraw from the tournament',
     withdrawPrompt:
-      '{{name}} withdraws: their games stay in the rating, and they won’t be seated any more. This can’t be undone.',
+      '{{name}} withdraws: their games stay in the rating, and they won’t be seated any more. The player can no longer be returned to the main roster.',
     withdrawn: '{{name}} withdrew',
     withdrewMark: 'withdrew',
   },
@@ -458,7 +458,6 @@ const en = {
     extraHands: 'More hands after the one in progress',
     summary_one: '{{count}} tour of {{minutes}} minutes',
     summary_other: '{{count}} tours of {{minutes}} minutes',
-    save: 'Save',
     saved: 'Tournament settings saved',
   },
   roles: {
@@ -566,7 +565,6 @@ const en = {
       'The rules can change only until the first game: all games of the rating follow the same rules.',
     frozen: 'The event already has games: its rules can no longer change.',
     finishedReadOnly: 'The event is finished: its rules can no longer change.',
-    save: 'Save rules',
     saved: 'Rules saved',
     handsCount_one: '{{count}} hand',
     handsCount_other: '{{count}} hands',
@@ -613,7 +611,6 @@ const en = {
     minRatingGamesRange: 'From {{min}} to {{max}}',
     minRatingGamesValue_one: 'a rating place after {{count}} game',
     minRatingGamesValue_other: 'a rating place after {{count}} games',
-    save: 'Save settings',
     saved: 'Settings saved',
     finishByReferees: 'only referees finish games',
     abortByReferees: 'only referees abort games',
@@ -692,6 +689,8 @@ const en = {
     substituteRoleHint:
       'A substitute plays only where a referee seats them; a member is either a player or a substitute.',
     playerRoleHint: 'All 4 players need the player role to start a game.',
+    refereeRunsTournamentHint:
+      'Only a referee can run the tournament: give the “Referee” role.',
     user: 'User',
     roles: 'Roles',
     add: 'Add member',
@@ -745,10 +744,7 @@ const en = {
     backDone: '{{name}} is back at the table',
     backNoFine: '{{name}} is back at the table, but the fine was not entered',
     for: 'for {{name}}',
-    substitute: 'substitute',
     forfeitMark: '0 / 0',
-    change: 'Change who sits at {{name}}’s seat',
-    changeShort: 'Seat…',
   },
   screen: {
     open: 'Common screen',

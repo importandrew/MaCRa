@@ -57,21 +57,17 @@ export default function TourTables({
     <>
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          {tables.length > 0 ? (
-            <p className="text-sm text-muted">
-              {t('tables.summary', { done: ended, total: tables.length })}
-            </p>
-          ) : (
-            <span />
-          )}
+          <p className="text-sm text-muted">
+            {tables.length > 0
+              ? t('tables.summary', { done: ended, total: tables.length })
+              : t('tables.notSeated')}
+          </p>
           <RefreshButton
             onRefresh={onRefresh}
             className="h-11 w-11 min-h-11 min-w-11"
           />
         </div>
-        {tables.length === 0 ? (
-          <p className="text-sm text-muted">{t('tables.notSeated')}</p>
-        ) : (
+        {tables.length > 0 && (
           <ul aria-label={t('tours.tables')} className="flex flex-col gap-3">
             {tables.map((table) => {
               const clickable =
@@ -127,18 +123,19 @@ export default function TourTables({
                           <span className="block truncate">
                             {seat.sitter ? seat.sitter.name : seat.name}
                           </span>
-                          {/* A substitute's seat: whose it is, and whether the
-                              player gets 0 / 0. */}
-                          {(seat.sitter || seat.forfeit) && (
+                          {/* A seat someone sits at for its player: whose it
+                              is, and whether the player gets 0 / 0. A
+                              substitute's own seat (a dash instead of a draw
+                              number) has no second line. */}
+                          {(seat.sitter ||
+                            (seat.forfeit && !seat.substitute)) && (
                             <span className="block truncate text-xs text-muted">
                               {[
                                 seat.sitter &&
                                   t('seat.for', { name: seat.name }),
-                                // A substitute's own seat: "substitute", not
-                                // "0 / 0" (it counts for nobody anyway).
-                                seat.substitute
-                                  ? t('seat.substitute')
-                                  : seat.forfeit && t('seat.forfeitMark'),
+                                !seat.substitute &&
+                                  seat.forfeit &&
+                                  t('seat.forfeitMark'),
                               ]
                                 .filter(Boolean)
                                 .join(' · ')}
@@ -151,50 +148,47 @@ export default function TourTables({
                 </>
               );
               return (
-                <li
-                  key={table.table}
-                  className="flex gap-2 rounded-xl bg-default/50 p-2"
-                >
+                <li key={table.table} className="flex items-start gap-2">
                   {clickable ? (
                     <Link
                       to={`/event/${eventId}/game/${table.game_id}`}
-                      className="min-w-0 flex-1"
+                      className="min-w-0 flex-1 rounded-xl bg-default/50 p-2"
                     >
                       {content}
                     </Link>
                   ) : (
-                    <div className="min-w-0 flex-1">{content}</div>
+                    <div className="min-w-0 flex-1 rounded-xl bg-default/50 p-2">
+                      {content}
+                    </div>
                   )}
                   <div className="flex w-11 shrink-0 flex-col items-center gap-1">
-                    {canSeat(table) && (
-                      <Button
-                        isIconOnly
-                        variant="tertiary"
-                        className="h-11 w-11 min-h-11 min-w-11"
-                        aria-label={t('tables.seat', { table: table.table })}
-                        onPress={() => setSeatTableNumber(table.table)}
-                      >
-                        <SubstituteIcon className="h-6 w-6" />
-                      </Button>
-                    )}
-                    {canRun && isLive && table.status === 'live' && (
-                      <Button
-                        isIconOnly
-                        variant="tertiary"
-                        className="h-11 w-11 min-h-11 min-w-11"
-                        aria-label={t('tables.addTime', {
-                          table: table.table,
-                        })}
-                        onPress={() =>
-                          setTimeFor({
-                            gameId: table.game_id,
-                            number: table.table,
-                          })
-                        }
-                      >
-                        <TimeIcon className="h-6 w-6" />
-                      </Button>
-                    )}
+                    <Button
+                      isIconOnly
+                      variant="secondary"
+                      className="h-11 w-11 min-h-11 min-w-11"
+                      aria-label={t('tables.seat', { table: table.table })}
+                      isDisabled={!canSeat(table)}
+                      onPress={() => setSeatTableNumber(table.table)}
+                    >
+                      <SubstituteIcon className="h-6 w-6" />
+                    </Button>
+                    <Button
+                      isIconOnly
+                      variant="secondary"
+                      className="h-11 w-11 min-h-11 min-w-11"
+                      aria-label={t('tables.addTime', { table: table.table })}
+                      isDisabled={
+                        !(canRun && isLive && table.status === 'live')
+                      }
+                      onPress={() =>
+                        setTimeFor({
+                          gameId: table.game_id,
+                          number: table.table,
+                        })
+                      }
+                    >
+                      <TimeIcon className="h-6 w-6" />
+                    </Button>
                   </div>
                 </li>
               );
