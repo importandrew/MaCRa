@@ -407,8 +407,7 @@ const en = {
     participantsList: 'Participants',
     noPlayers: 'No players yet. Add them in Manage → Members.',
     drawnHint: 'The numbers are drawn. A change of players needs a new draw.',
-    closedHint:
-      'The first tour has started: the players and their numbers are final. A player who leaves withdraws.',
+    closedHint: 'The draw can’t be redone once the first tour has started.',
     notDrawnHint:
       'The participant numbers aren’t drawn for the current players yet. The draw is needed before the first tour’s seating.',
     draw: 'Draw numbers',

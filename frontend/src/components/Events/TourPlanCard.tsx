@@ -8,7 +8,6 @@ import {
   importSeatingFile,
   setTourPlan,
 } from '../../providers/event/tournamentApi';
-import LazyAccordion from '../LazyAccordion';
 import Confirm from '../Confirm';
 import PendingButton from '../PendingButton';
 import { showToast } from '../Toast';
@@ -31,12 +30,11 @@ function tourRanges(tours: number[]): string {
   return ranges.join(', ');
 }
 
-// TourPlanCard is the tournament's plan on its desk, collapsed by default:
-// each tour's seating method (the next tour's seating starts from it), and
-// inside it the tables imported from a file that the "fixed" method takes.
-// The file part is a nested accordion and opens only with the plan. A
-// referee changes a tour's method until its seating is published, imports a
-// file or deletes it.
+// TourPlanCard is the content of the tournament desk's plan section: each
+// tour's seating method (the next tour's seating starts from it), and a
+// button that opens the seating file (the tables the "fixed" method takes)
+// in a modal. A referee changes a tour's method until its seating is
+// published, imports a file or deletes it.
 export default function TourPlanCard({
   eventId,
   state,
@@ -53,6 +51,7 @@ export default function TourPlanCard({
   const { isPending: isImporting, run: runImport } = useSubmitOnce();
   const { isPending: isDeleting, run: runDelete } = useSubmitOnce();
   const deleteConfirm = useOverlayState();
+  const fileModal = useOverlayState();
   const fileInput = useRef<HTMLInputElement>(null);
   // editing: the tour whose plan the modal changes, and the seating picked
   // there; null while it is closed.
@@ -107,6 +106,7 @@ export default function TourPlanCard({
       }
       if (await importSeatingFile(eventId, await picked.text())) {
         showToast({ title: t('tourPlan.imported'), variant: 'success' });
+        fileModal.close();
       }
       await onChanged();
     });
@@ -120,14 +120,80 @@ export default function TourPlanCard({
       await onChanged();
     });
 
-  const fileSection = (
-    <LazyAccordion
-      sections={[
-        {
-          id: 'file',
-          title: t('tourPlan.fileTitle'),
-          content: () => (
-            <div className="flex flex-col gap-3">
+  return (
+    <>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-muted">{t('tourPlan.hint')}</p>
+        <ul aria-label={t('tourPlan.title')} className="flex flex-col">
+          {state.plan.map((tour) => (
+            <li
+              key={tour.number}
+              className="flex min-h-9 items-center gap-2 border-b border-border last:border-b-0"
+            >
+              <span className="w-16 shrink-0 text-sm">
+                {t('tourPlan.tour', { n: tour.number })}
+              </span>
+              <span
+                className={`min-w-0 flex-1 text-sm ${tour.seated ? 'text-muted' : ''}`}
+              >
+                {seatingLabel(
+                  t,
+                  tour.seating,
+                  tour.seating_step ??
+                    (tour.seating === 'interval' ? tableCount : null),
+                  tour.avoid_repeats
+                )}
+                {tour.seated && ` · ${t('tourPlan.seated')}`}
+              </span>
+              {canRun && !tour.seated && (
+                <Button
+                  size="sm"
+                  variant="tertiary"
+                  aria-label={t('tourPlan.editTour', { n: tour.number })}
+                  onPress={() => edit(tour)}
+                >
+                  {t('tourPlan.edit')}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+        <Button
+          variant="secondary"
+          className="w-3/4 self-center"
+          onPress={fileModal.open}
+        >
+          {t('tourPlan.fileTitle')}
+        </Button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".csv,.txt,text/csv,text/plain"
+          className="hidden"
+          aria-label={t('tourPlan.import')}
+          onChange={(e) => {
+            const picked = e.target.files?.[0];
+            // The same file may be picked again after a fix.
+            e.target.value = '';
+            if (picked) importFile(picked);
+          }}
+        />
+      </div>
+
+      <Modal.Backdrop
+        isOpen={fileModal.isOpen}
+        onOpenChange={(open) => {
+          if (open) fileModal.open();
+          else fileModal.close();
+        }}
+      >
+        <Modal.Container placement="center">
+          <Modal.Dialog>
+            <Modal.CloseTrigger aria-label={t('common.close')} />
+            <Modal.Header>
+              <Modal.Heading>{t('tourPlan.fileTitle')}</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body className="flex flex-col gap-3">
               {file ? (
                 <div className="text-sm">
                   <p>
@@ -151,100 +217,37 @@ export default function TourPlanCard({
                 </div>
               ) : null}
               <p className="text-sm text-muted">{t('tourPlan.fileHint')}</p>
-              {canRun && (
-                <>
-                  <input
-                    ref={fileInput}
-                    type="file"
-                    accept=".csv,.txt,text/csv,text/plain"
-                    className="hidden"
-                    aria-label={t('tourPlan.import')}
-                    onChange={(e) => {
-                      const picked = e.target.files?.[0];
-                      // The same file may be picked again after a fix.
-                      e.target.value = '';
-                      if (picked) importFile(picked);
-                    }}
-                  />
-                  <PendingButton
-                    variant="secondary"
-                    isPending={isImporting}
-                    onPress={() => fileInput.current?.click()}
-                    className="w-3/4 self-center"
-                  >
-                    {file ? t('tourPlan.reimport') : t('tourPlan.import')}
-                  </PendingButton>
-                  {file && (
-                    <PendingButton
-                      variant="danger-soft"
-                      isPending={isDeleting}
-                      onPress={deleteConfirm.open}
-                      className="w-3/4 self-center"
-                    >
-                      {t('tourPlan.delete')}
-                    </PendingButton>
-                  )}
-                </>
+              {file && canRun && (
+                <PendingButton
+                  variant="danger-soft"
+                  isPending={isDeleting}
+                  onPress={() => {
+                    fileModal.close();
+                    deleteConfirm.open();
+                  }}
+                  className="w-3/4 self-center"
+                >
+                  {t('tourPlan.delete')}
+                </PendingButton>
               )}
-            </div>
-          ),
-        },
-      ]}
-    />
-  );
-
-  return (
-    <>
-      <LazyAccordion
-        sections={[
-          {
-            id: 'plan',
-            title: t('tourPlan.title'),
-            content: () => (
-              <div className="flex flex-col gap-3">
-                <p className="text-sm text-muted">{t('tourPlan.hint')}</p>
-                <ul aria-label={t('tourPlan.title')} className="flex flex-col">
-                  {state.plan.map((tour) => (
-                    <li
-                      key={tour.number}
-                      className="flex min-h-9 items-center gap-2 border-b border-border last:border-b-0"
-                    >
-                      <span className="w-16 shrink-0 text-sm">
-                        {t('tourPlan.tour', { n: tour.number })}
-                      </span>
-                      <span
-                        className={`min-w-0 flex-1 text-sm ${tour.seated ? 'text-muted' : ''}`}
-                      >
-                        {seatingLabel(
-                          t,
-                          tour.seating,
-                          tour.seating_step ??
-                            (tour.seating === 'interval' ? tableCount : null),
-                          tour.avoid_repeats
-                        )}
-                        {tour.seated && ` · ${t('tourPlan.seated')}`}
-                      </span>
-                      {canRun && !tour.seated && (
-                        <Button
-                          size="sm"
-                          variant="tertiary"
-                          aria-label={t('tourPlan.editTour', {
-                            n: tour.number,
-                          })}
-                          onPress={() => edit(tour)}
-                        >
-                          {t('tourPlan.edit')}
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                {fileSection}
-              </div>
-            ),
-          },
-        ]}
-      />
+            </Modal.Body>
+            <Modal.Footer>
+              <Button slot="close" variant="tertiary">
+                {t('common.cancel')}
+              </Button>
+              {canRun && (
+                <PendingButton
+                  variant="primary"
+                  isPending={isImporting}
+                  onPress={() => fileInput.current?.click()}
+                >
+                  {file ? t('tourPlan.reimport') : t('tourPlan.import')}
+                </PendingButton>
+              )}
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
 
       <Modal.Backdrop
         isOpen={editing != null}
