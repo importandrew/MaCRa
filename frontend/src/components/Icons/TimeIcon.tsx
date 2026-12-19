@@ -1,7 +1,8 @@
 import { SVGProps } from 'react';
 import { JSX } from 'react/jsx-runtime';
 
-// TimeIcon: an hourglass, for adding time to a table.
+// TimeIcon: an hourglass, for adding time to a table. It is compact: the
+// top and bottom bars are close to the bulbs they close.
 export const TimeIcon = (
   props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement>
 ) => {
@@ -20,9 +21,9 @@ export const TimeIcon = (
       width="1em"
       {...props}
     >
-      <path d="M6.5 3.5h11M6.5 20.5h11" />
-      <path d="M7.5 3.5c0 3.4 2 5.6 4.5 6.8 2.5-1.2 4.5-3.4 4.5-6.8" />
-      <path d="M7.5 20.5c0-3.4 2-5.6 4.5-6.8 2.5 1.2 4.5 3.4 4.5 6.8" />
+      <path d="M8 5.5h8M8 18.5h8" />
+      <path d="M8.5 5.5c0 2.6 1.4 4.6 3.5 5.8 2.1-1.2 3.5-3.2 3.5-5.8" />
+      <path d="M8.5 18.5c0-2.6 1.4-4.6 3.5-5.8 2.1 1.2 3.5 3.2 3.5 5.8" />
     </svg>
   );
 };

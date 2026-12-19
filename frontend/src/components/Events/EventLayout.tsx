@@ -99,9 +99,12 @@ export default function EventLayout() {
       isAllowed: canManage,
     },
     {
+      // The desk is the referee's tool: only a referee sees it. The owner (or
+      // anyone) gets the referee role in Manage -> Members.
       label: t('tournamentDesk.menu'),
       path: '/tournament',
-      isAllowed: hasCapability('view_tournament'),
+      isAllowed:
+        event?.type === 'tournament' && Boolean(me?.roles.includes('referee')),
     },
     { label: t('events.rating'), path: '/rating', isAllowed: canRating },
     {

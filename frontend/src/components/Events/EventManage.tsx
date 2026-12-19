@@ -336,6 +336,11 @@ export default function EventManage() {
                             onChange={setSelectedRoles}
                             eventType={event.type}
                           />
+                          {event.type === 'tournament' && (
+                            <p className="text-sm text-muted">
+                              {t('members.refereeRunsTournamentHint')}
+                            </p>
+                          )}
                           <PendingButton
                             type="submit"
                             variant="primary"
