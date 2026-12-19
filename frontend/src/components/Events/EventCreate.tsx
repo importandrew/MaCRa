@@ -8,12 +8,7 @@ import { showToast } from '../Toast';
 import SegmentedPicker from '../SegmentedPicker';
 import PendingButton from '../PendingButton';
 import EventSettingsFields from './EventSettingsFields';
-import GameRulesFields from './GameRulesFields';
-import {
-  type GameRules,
-  isValidRules,
-  STANDARD_RULES,
-} from '../../models/GameRules';
+import { STANDARD_RULES } from '../../models/GameRules';
 import { type EventSettings, isValidSettings } from './eventSettings';
 
 export default function EventCreate() {
@@ -26,9 +21,6 @@ export default function EventCreate() {
     description: '',
     visibility: 'private',
   });
-  // Game rules start as the MCR standard; the owner can change them later,
-  // until the first game.
-  const [rules, setRules] = useState<GameRules>(STANDARD_RULES);
   const { isPending: isSubmitting, run } = useSubmitOnce();
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -42,7 +34,8 @@ export default function EventCreate() {
       name: settings.name.trim(),
       description: settings.description.trim(),
       visibility: settings.visibility,
-      rules,
+      // The MCR standard rules; the owner sets the event's rules in Manage.
+      rules: STANDARD_RULES,
     });
 
     if (!id) return;
@@ -91,13 +84,7 @@ export default function EventCreate() {
         </Card.Content>
       </Card>
 
-      <Card>
-        <Card.Content className="gap-4">
-          <p className="text-muted">{t('rules.title')}</p>
-          <p className="text-sm text-muted">{t('rules.editableHint')}</p>
-          <GameRulesFields value={rules} onChange={setRules} />
-        </Card.Content>
-      </Card>
+      <p className="text-sm text-muted">{t('events.rulesAfterCreate')}</p>
 
       <div className="flex gap-2 w-3/4 self-center">
         <Button
@@ -113,7 +100,7 @@ export default function EventCreate() {
           form="create-event-form"
           variant="primary"
           isPending={isSubmitting}
-          isDisabled={!isValidSettings(settings) || !isValidRules(rules)}
+          isDisabled={!isValidSettings(settings)}
           className="flex-1"
         >
           {t('events.create')}
