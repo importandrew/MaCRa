@@ -7,7 +7,6 @@ MaCRa (Mahjong Competitive Rules assistant) tracks MCR mahjong games: live score
 ## Working rules
 
 - Start every task on a new branch cut from a freshly fetched master: `git fetch origin && git checkout -b feature/<short-name> origin/master --no-track` (prefixes in use: `feature/`, `fix/`, `chore/`, `refactor/`, `docs/`). Push with `git push -u origin feature/<short-name>`.
-- Tournament work goes to the integration branch `feature/tournament`, not to master: cut the task branch from `origin/feature/tournament` and open the PR with `--base feature/tournament`. Never push to `feature/tournament` itself, and ask before merging master into it.
 - Commit, push or open a PR only when asked.
 - Never push to `master` and never merge PRs. Only the repository owner merges.
 - No force pushes (`--force`, `-f`, `--force-with-lease`, `+refspec`). Don't commit to, push to or rewrite branches you didn't create.
