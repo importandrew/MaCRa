@@ -63,44 +63,26 @@ function TourLabel({
   const tour = state.current;
   if (!tour) return null;
   return (
-    <p className={className}>
+    <span className={className}>
       {t('screen.tour', { n: tour.number })}
       <span className="font-normal text-muted">
         {' · '}
         {t(`screen.status.${tour.status}`)}
       </span>
-    </p>
+    </span>
   );
 }
 
-// TourHeader is the screen's top line: the tour and its state, and the
-// countdown while it is live.
-function TourHeader({ state }: { state: TourState }) {
+// TourStatus is the tour's state in the top line: its number and status,
+// or that the seating is being prepared / the tournament hasn't started.
+function TourStatus({ state }: { state: TourState }) {
   const { t } = useTranslation();
   const tour = state.current;
-  const clock = useTourClock(state);
-
-  if (!tour || tour.status === 'draft') {
-    return (
-      <p className="shrink-0 text-[1.6em] font-semibold">
-        {tour ? t('screen.preparing', { n: tour.number }) : t('screen.noTours')}
-      </p>
-    );
+  if (!tour) return <>{t('screen.noTours')}</>;
+  if (tour.status === 'draft') {
+    return <>{t('screen.preparing', { n: tour.number })}</>;
   }
-
-  return (
-    <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-      <TourLabel state={state} className="text-[1.6em] font-semibold" />
-      {clock && (
-        <p
-          className={`text-[3em] font-semibold leading-none tabular-nums ${clock.isUp ? 'text-danger' : ''}`}
-          aria-label={t('timer.left')}
-        >
-          {clock.isUp ? t('screen.timeUp') : formatLeft(clock.left)}
-        </p>
-      )}
-    </div>
-  );
+  return <TourLabel state={state} />;
 }
 
 // TourTimer is the timer tab: the tour's countdown centered and very large,
@@ -131,8 +113,7 @@ function TourTimer({ state }: { state: TourState }) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[0.2em] text-center">
-      <TourLabel state={state} className="text-[1.4em] font-medium" />
+    <div className="flex min-h-0 flex-1 items-center justify-center text-center">
       <p
         className={`font-semibold leading-none tabular-nums ${
           clock.isUp ? 'text-[7em] text-danger' : 'text-[11em]'
@@ -145,26 +126,49 @@ function TourTimer({ state }: { state: TourState }) {
   );
 }
 
-// Seating is the tour's tables in a grid, so players find their table: the
-// four seats east first, with participant numbers; during the tour also
-// which tables have ended and the time added to a table.
-function Seating({ state }: { state: TourState }) {
+// SeatingGrid lays the tables out in equal-width columns, picking the
+// smallest number of columns with which all tables fit the available height
+// (no scrolling on the hall screen).
+function SeatingGrid({ state }: { state: TourState }) {
   const { t } = useTranslation();
   const tour = state.current;
-  if (!tour || tour.status === 'draft' || state.tables.length === 0) {
-    return null;
-  }
+  const listRef = useRef<HTMLUListElement>(null);
+  const [cols, setCols] = useState(1);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const card = list.firstElementChild;
+      if (!card) return;
+      const height = list.getBoundingClientRect().height;
+      const cardHeight = card.getBoundingClientRect().height;
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      const rows = Math.max(1, Math.floor((height + gap) / (cardHeight + gap)));
+      const nextCols = Math.max(1, Math.ceil(state.tables.length / rows));
+      setCols((prev) => (prev === nextCols ? prev : nextCols));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    if (list.firstElementChild) observer.observe(list.firstElementChild);
+    return () => observer.disconnect();
+  }, [state.tables.length]);
+
+  if (!tour) return null;
   return (
     <ul
+      ref={listRef}
       aria-label={t('screen.seating')}
-      className="grid grid-cols-[repeat(auto-fill,minmax(13em,1fr))] gap-[0.75em]"
+      className="grid min-h-0 flex-1 content-start gap-[0.5em] overflow-hidden"
+      style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
     >
       {state.tables.map((table) => (
         <li
           key={table.table}
-          className={`rounded-xl p-[0.6em] ${table.status === 'ended' ? 'bg-default/40 text-muted' : 'bg-surface'}`}
+          className={`min-w-0 rounded-xl px-[0.6em] py-[0.4em] ${table.status === 'ended' ? 'bg-default/40 text-muted' : 'bg-surface'}`}
         >
-          <p className="mb-[0.3em] flex justify-between gap-2 font-semibold">
+          <p className="mb-[0.15em] flex justify-between gap-2 font-semibold leading-tight">
             <span>{t('tours.table', { n: table.table })}</span>
             <span className="font-normal text-muted">
               {tour.status === 'live' && table.status === 'ended'
@@ -174,9 +178,12 @@ function Seating({ state }: { state: TourState }) {
                   : ''}
             </span>
           </p>
-          <ul>
+          <ul className="leading-tight">
             {table.seats.map((seat) => (
-              <li key={seat.user_id} className="flex items-center gap-[0.5em]">
+              <li
+                key={seat.user_id}
+                className="flex min-w-0 items-center gap-[0.5em]"
+              >
                 <span className="w-[1.2em] shrink-0 text-center">
                   {WIND_KANJI[seat.wind]}
                 </span>
@@ -193,6 +200,17 @@ function Seating({ state }: { state: TourState }) {
       ))}
     </ul>
   );
+}
+
+// Seating is the tour's tables, so players find their table: the four seats
+// east first, with participant numbers; during the tour also which tables
+// have ended and the time added to a table.
+function Seating({ state }: { state: TourState }) {
+  const tour = state.current;
+  if (!tour || tour.status === 'draft' || state.tables.length === 0) {
+    return null;
+  }
+  return <SeatingGrid state={state} />;
 }
 
 // Standings is the rating after the last finished tour: place, name, TP,
@@ -333,27 +351,34 @@ export default function TournamentScreen() {
             </Button>
           </div>
 
-          {/* The part that goes full screen: sized by the screen's width, so
-              a TV gets big type and a phone a readable one. It fills the
-              window height, so the content fits without scrolling. */}
+          {/* The part that goes full screen: sized by the screen's width
+              and height, so a TV gets big type and the content fits the
+              window without scrolling. */}
           <div
             ref={screen}
-            className="flex min-h-0 flex-1 flex-col gap-[1em] overflow-hidden bg-background p-[1em] text-[clamp(14px,1.35vw,40px)]"
+            className="flex min-h-0 flex-1 flex-col gap-[1em] overflow-hidden bg-background p-[1em] text-[clamp(14px,min(1.35vw,2.6vh),40px)]"
           >
-            <p className="shrink-0 text-[0.9em] text-muted">{event.name}</p>
+            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[0.8em] text-[1.4em] font-semibold leading-tight">
+              <p className="min-w-0 truncate" title={event.name}>
+                {event.name}
+              </p>
+              <img
+                src="/makura.png"
+                alt="MaCRa"
+                className="h-[1.1em] w-[1.1em] object-contain"
+              />
+              <p className="min-w-0 justify-self-end truncate text-end">
+                <TourStatus state={state} />
+              </p>
+            </div>
             {showTimer ? (
               <TourTimer key={state.now} state={state} />
+            ) : showRating && rating.data ? (
+              <Standings rating={rating.data} />
+            ) : hasSeating ? (
+              <Seating state={state} />
             ) : (
-              <>
-                <TourHeader key={state.now} state={state} />
-                {showRating && rating.data ? (
-                  <Standings rating={rating.data} />
-                ) : hasSeating ? (
-                  <Seating state={state} />
-                ) : (
-                  <p className="text-muted">{t('screen.nothingYet')}</p>
-                )}
-              </>
+              <p className="text-muted">{t('screen.nothingYet')}</p>
             )}
           </div>
         </div>
