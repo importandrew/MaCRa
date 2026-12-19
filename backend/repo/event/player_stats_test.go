@@ -95,3 +95,77 @@ func TestPlayerStats(t *testing.T) {
 		assert.Equal(t, [4]int{0, 1, 1, 0}, stats.Places)
 	})
 }
+
+func TestPlayerStats_substitutes(t *testing.T) {
+	db, err := database.NewTestDB()
+	require.NoError(t, err)
+	defer db.Close()
+
+	db.Test(t, "player stats with substitutes", func(t *testing.T) {
+		ctx := context.Background()
+		repo := NewRepo(db)
+		games := game.NewRepo(db)
+		eventID := createTestTournament(t, db) // players 2–5
+		createTestUser(t, db, 6)
+		require.NoError(t, repo.AddMemberRoles(ctx, eventID, 6, []models.EventRole{models.EventSubstitute}))
+		require.NoError(t, repo.Draw(ctx, eventID))
+		_, err := generateAndPublish(ctx, repo, eventID)
+		require.NoError(t, err)
+		state, err := repo.TourState(ctx, eventID)
+		require.NoError(t, err)
+		require.Len(t, state.Tables, 1)
+		table := state.Tables[0]
+		gameID := table.GameID
+		require.NoError(t, repo.StartTour(ctx, eventID))
+
+		entry := func(logSize int, data models.RoundData) {
+			t.Helper()
+			data.LogSize = logSize
+			require.NoError(t, games.SaveRoundOutcome(ctx, gameID, data))
+		}
+		seat := func(sitter, seen int) {
+			t.Helper()
+			require.NoError(t, games.SeatSitter(ctx, models.SeatChange{
+				EventID: eventID, GameID: gameID, SeatPlayerID: 2, SitterID: sitter, SeenLogSize: seen,
+			}))
+		}
+
+		// Player 2 plays hand 1.
+		entry(0, models.RoundData{Round: 1, Outcome: models.Self, WinnerID: 2, Value: 10})
+		// Substitute 6 takes player 2's seat for hand 2: its penalty and win
+		// are not player 2's hands.
+		seat(6, 1)
+		entry(1, models.RoundData{Round: 2, Outcome: models.Penalty, LoserID: 2, Value: 10})
+		entry(2, models.RoundData{Round: 2, Outcome: models.Self, WinnerID: 2, Value: 20})
+		// Player 2 is back for hand 3.
+		seat(2, 3)
+		entry(3, models.RoundData{Round: 3, Outcome: models.Deal, WinnerID: 2, LoserID: 3, Value: 30})
+		// The substitute draws hand 4.
+		seat(6, 4)
+		entry(4, models.RoundData{Round: 4, Outcome: models.Draw})
+
+		players := func(i int, gp int, tp float32) models.FinalPlayerData {
+			return models.FinalPlayerData{ID: table.Seats[i].UserID, GP: gp, TP: tp}
+		}
+		require.NoError(t, games.Finalize(ctx, models.FinalGameData{
+			GameID: gameID,
+			East:   players(0, 120, 4),
+			South:  players(1, 10, 2),
+			West:   players(2, -30, 1),
+			North:  players(3, -100, 0),
+		}))
+
+		stats, err := repo.PlayerStats(ctx, eventID, 2)
+		require.NoError(t, err)
+		assert.Equal(t, 1, stats.Games, "the seat's result still counts")
+		assert.Equal(t, 2, stats.Hands, "only hands 1 and 3 were played by player 2")
+		assert.Equal(t, 1, stats.SelfDraws)
+		assert.Equal(t, 1, stats.DealInWins)
+		assert.InDelta(t, 20.0, stats.AvgWin, 0.001, "wins of 10 and 30, not the substitute's 20")
+		assert.Equal(t, 30, stats.MaxWin)
+		assert.Zero(t, stats.Draws, "the substitute's draw isn't player 2's")
+		assert.Zero(t, stats.Penalties, "the substitute's penalty isn't player 2's")
+		assert.Zero(t, stats.DealIns)
+		assert.Zero(t, stats.FalseMahjongs)
+	})
+}

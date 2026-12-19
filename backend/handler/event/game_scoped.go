@@ -19,6 +19,7 @@ type GameService interface {
 	PenaltyInGame(ctx context.Context, penaltyType models.Outcome, gameID, refereeID, penalizedID, value int, forceNextRound bool, seenLogSize int) (models.GameView, error)
 	CurrentGameID(ctx context.Context, playerID, eventID int) (int, error)
 	Finish(ctx context.Context, gameID int) error
+	FinishStoppedAtTime(ctx context.Context, gameID int) error
 	ViewLive(ctx context.Context, gameID int) (models.GameView, error)
 	GameResult(ctx context.Context, gameID int) (models.GameResult, error)
 	Players(ctx context.Context, gameID int) (models.GamePlayers, error)
@@ -26,6 +27,7 @@ type GameService interface {
 	HUD(ctx context.Context, gameID int, linger int) (models.GameHUD, error)
 	Status(ctx context.Context, gameID int) (models.GameStatus, error)
 	EventID(ctx context.Context, gameID int) (int, error)
+	SeatSitter(ctx context.Context, seat models.SeatChange) error
 }
 
 func (h Handler) GameViewLive(c *gin.Context) {
@@ -136,6 +138,30 @@ func (h Handler) GameHUD(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, hud)
+}
+
+// TimeUp applies the time-up rule to a game whose time is up with "the game
+// ends at once": a stopped live game is ended and its result finalized as if
+// its time had been noticed by the server; any other game is left as it is
+// (POST /event/:id/game/:gameId/time-up). It needs models.CapViewGame:
+// whoever may open the game may ask for the time to be checked, so the game
+// ends by the clock, not by a Finish.
+func (h Handler) TimeUp(c *gin.Context) {
+	userID := reqctx.GetUserID(c)
+	eventID := reqctx.GetEventID(c)
+	gameID := reqctx.GetGameID(c)
+
+	if err := h.event.HasCapability(c.Request.Context(), eventID, userID, gameID, models.CapViewGame); err != nil {
+		httperr.Error(c, err)
+		return
+	}
+
+	if err := h.game.FinishStoppedAtTime(c.Request.Context(), gameID); err != nil {
+		httperr.Error(c, err)
+		return
+	}
+
+	c.Status(http.StatusNoContent)
 }
 
 // GameStatus is open to anyone who can open the event: the frontend needs it to

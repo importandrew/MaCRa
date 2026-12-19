@@ -22,6 +22,10 @@ type GameNow struct {
 	// Log is the round log of the same state as the table, so the table
 	// screen and its log can't disagree.
 	Log GameLog `json:"log"`
+	// Tour is the tour and table of a tournament game; nil otherwise.
+	Tour *TourSeat `json:"tour,omitempty"`
+	// Timer is the tour's timer of a started tournament game; nil otherwise.
+	Timer *GameTimer `json:"timer,omitempty"`
 }
 
 type Round struct {
@@ -69,17 +73,44 @@ type GameView struct {
 
 	// Log is the round log of the same state, as in GameNow.
 	Log GameLog `json:"log"`
+	// Timer is the tour's timer of a started tournament game; nil otherwise.
+	Timer *GameTimer `json:"timer,omitempty"`
 }
+
+// Why a player has no current game in a tournament (MainGameInfo.NoGame).
+const (
+	NoGameWaiting      = "waiting"
+	NoGameBetweenTours = "between_tours"
+	NoGameAllTours     = "all_tours"
+	NoGameTourGameOver = "game_ended"
+	NoGameReplaced     = "replaced"
+	NoGameWithdrawn    = "withdrawn"
+	NoGameFinished     = "finished"
+	NoGameNotPlayer    = "not_player"
+)
 
 type MainGameInfo struct {
 	HasLast    bool `json:"has_last"`
 	HasCurrent bool `json:"has_current"`
+	// NoGame is why there is no current game, when HasCurrent is false, in a
+	// tournament: one of the NoGame* values; empty for a regular event.
+	NoGame string `json:"no_game,omitempty"`
+	// Sitter is the substitute sitting at the player's seat when NoGame is
+	// NoGameReplaced.
+	Sitter string `json:"sitter,omitempty"`
+	// GameID is the player's game in the current tour when NoGame is
+	// NoGameReplaced or NoGameTourGameOver.
+	GameID int `json:"game_id,omitempty"`
 }
 
 // EventGames is the paginated response for event games listing.
 type EventGames struct {
 	Games   []EventGameItem `json:"games"`
 	HasMore bool            `json:"has_more"`
+	// HiddenTour is the live tour whose tables the caller can't see yet
+	// (they play in it and their game hasn't ended, or they don't play);
+	// 0 when none is hidden.
+	HiddenTour int `json:"hidden_tour,omitempty"`
 }
 
 // EventGameItem is one game row in GET /api/event/:eventId/games.
@@ -111,6 +142,9 @@ type GameSummary struct {
 	Status     GameStatus `db:"status"`
 	FinishedAt *time.Time `db:"finished_at"`
 	LogSize    int        `db:"log_size"`
+	// TourStatus is the status of a tournament game's tour; nil for a game
+	// of a regular event.
+	TourStatus *TourStatus `db:"tour_status"`
 }
 
 // GameMe is the caller's capabilities for one game

@@ -98,6 +98,14 @@ export default function EventLayout() {
       path: '/manage',
       isAllowed: canManage,
     },
+    {
+      // The desk is the referee's tool: only a referee sees it. The owner (or
+      // anyone) gets the referee role in Manage -> Members.
+      label: t('tournamentDesk.menu'),
+      path: '/tournament',
+      isAllowed:
+        event?.type === 'tournament' && Boolean(me?.roles.includes('referee')),
+    },
     { label: t('events.rating'), path: '/rating', isAllowed: canRating },
     {
       label: t('events.liveGames'),
@@ -205,7 +213,11 @@ export default function EventLayout() {
             headerText={t('events.finishConfirmTitle')}
             cancelText={t('common.cancel')}
             confirmText={t('events.finishEvent')}
-            prompt={t('events.finishConfirmPrompt')}
+            prompt={
+              event?.type === 'tournament'
+                ? t('events.finishConfirmPromptTournament')
+                : t('events.finishConfirmPrompt')
+            }
             confirmVariant="danger"
           />
           <Outlet />

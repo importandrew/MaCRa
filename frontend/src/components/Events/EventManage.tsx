@@ -22,7 +22,10 @@ import PendingButton from '../PendingButton';
 import Confirm from '../Confirm';
 import EventSettingsFields from './EventSettingsFields';
 import EventRulesForm from './EventRulesForm';
+import EventRatingSettingsCard from './EventRatingSettingsCard';
 import EventSettingsCard from './EventSettingsCard';
+import TournamentRatingSettingsCard from './TournamentRatingSettingsCard';
+import TournamentSettingsCard from './TournamentSettingsCard';
 import MemberRolesModal from './MemberRolesModal';
 import InviteLink from './InviteLink';
 import JoinRequests from './JoinRequests';
@@ -59,8 +62,6 @@ export default function EventManage() {
       name: event.name,
       description: event.description || '',
       visibility: event.visibility,
-      ratingsReach: event.ratings_reach,
-      gamesReach: event.games_reach,
     });
   // A finished event: only its visibility can change, members are final.
   const isFinished = Boolean(event?.finished_at);
@@ -96,8 +97,6 @@ export default function EventManage() {
               name: settings.name.trim(),
               description: settings.description.trim(),
               visibility: settings.visibility,
-              ratings_reach: settings.ratingsReach,
-              games_reach: settings.gamesReach,
             }
       );
 
@@ -229,10 +228,53 @@ export default function EventManage() {
       )}
 
       {activeTab === 'settings' && canManageEvent && (
-        <>
-          <EventRulesForm event={event} onSaved={refetch} />
-          <EventSettingsCard event={event} onSaved={refetch} />
-        </>
+        <LazyAccordion
+          allowsMultipleExpanded
+          defaultExpandedKeys={[
+            ...(event.type === 'tournament' ? ['tournament'] : []),
+            'permissions',
+            'rating',
+            'rules',
+          ]}
+          sections={[
+            ...(event.type === 'tournament'
+              ? [
+                  {
+                    id: 'tournament',
+                    title: t('tournament.title'),
+                    content: () => (
+                      <TournamentSettingsCard event={event} onSaved={refetch} />
+                    ),
+                  },
+                ]
+              : []),
+            {
+              id: 'permissions',
+              title: t('eventSettings.permissions'),
+              content: () => (
+                <EventSettingsCard event={event} onSaved={refetch} />
+              ),
+            },
+            {
+              id: 'rating',
+              title: t('eventSettings.rating'),
+              content: () =>
+                event.type === 'tournament' ? (
+                  <TournamentRatingSettingsCard
+                    event={event}
+                    onSaved={refetch}
+                  />
+                ) : (
+                  <EventRatingSettingsCard event={event} onSaved={refetch} />
+                ),
+            },
+            {
+              id: 'rules',
+              title: t('rules.title'),
+              content: () => <EventRulesForm event={event} onSaved={refetch} />,
+            },
+          ]}
+        />
       )}
 
       {activeTab === 'members' && canManageMembers && isFinished && (
@@ -269,41 +311,40 @@ export default function EventManage() {
                     id: 'add',
                     title: t('members.addTitle'),
                     content: () => (
-                      <>
-                        <p className="text-sm text-muted mb-3">
-                          {t('members.playerRoleHint')}
+                      <Form
+                        onSubmit={handleAddMember}
+                        className="flex flex-col gap-4"
+                      >
+                        <p className="text-sm text-muted whitespace-pre-line">
+                          {event.type === 'tournament'
+                            ? `${t('members.addHint')}\n${t('members.refereeOnlyHint')}`
+                            : t('members.addHint')}
                         </p>
-                        <Form
-                          onSubmit={handleAddMember}
-                          className="flex flex-col gap-4"
+                        <PlayerAutocomplete
+                          label={t('members.user')}
+                          items={players}
+                          onSearch={searchPlayers}
+                          description={t('members.searchHint')}
+                          selectedKey={selectedUserId || null}
+                          onSelectionChange={(id) =>
+                            setSelectedUserId(id != null ? String(id) : '')
+                          }
+                        />
+                        <RoleCheckboxes
+                          value={selectedRoles}
+                          onChange={setSelectedRoles}
+                          eventType={event.type}
+                        />
+                        <PendingButton
+                          type="submit"
+                          variant="primary"
+                          isPending={isAddingMember}
+                          isDisabled={!selectedUserId || !selectedRoles.length}
+                          className="w-3/4 self-center"
                         >
-                          <PlayerAutocomplete
-                            label={t('members.user')}
-                            items={players}
-                            onSearch={searchPlayers}
-                            description={t('members.searchHint')}
-                            selectedKey={selectedUserId || null}
-                            onSelectionChange={(id) =>
-                              setSelectedUserId(id != null ? String(id) : '')
-                            }
-                          />
-                          <RoleCheckboxes
-                            value={selectedRoles}
-                            onChange={setSelectedRoles}
-                          />
-                          <PendingButton
-                            type="submit"
-                            variant="primary"
-                            isPending={isAddingMember}
-                            isDisabled={
-                              !selectedUserId || !selectedRoles.length
-                            }
-                            className="w-3/4 self-center"
-                          >
-                            {t('members.add')}
-                          </PendingButton>
-                        </Form>
-                      </>
+                          {t('members.add')}
+                        </PendingButton>
+                      </Form>
                     ),
                   },
                 ]),
@@ -395,6 +436,7 @@ export default function EventManage() {
       )}
       <MemberRolesModal
         eventId={eventId}
+        eventType={event.type}
         member={memberToEdit}
         isOwner={memberToEdit?.user_id === event.owner_user_id}
         onClose={() => setMemberToEdit(null)}

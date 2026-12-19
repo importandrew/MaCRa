@@ -66,6 +66,8 @@ func (r *Repo) gameStats(ctx context.Context, eventID, playerID int, stats *mode
 			FROM player_results pr
 			JOIN games g ON g.id = pr.game_id
 			WHERE g.event_id = $1 AND g.status = $3
+				-- A forfeited seat isn't the player's game.
+				AND NOT EXISTS (SELECT 1 FROM game_players f WHERE f.game_id = pr.game_id AND f.player_id = pr.player_id AND f.forfeit)
 		)
 		SELECT count(*) AS games,
 			count(*) FILTER (WHERE place = 1) AS first,
@@ -108,22 +110,40 @@ func (r *Repo) gameStats(ctx context.Context, eventID, playerID int, stats *mode
 }
 
 // handStats fills the per-hand figures from the round logs of the ended
-// games the player sat in.
+// games the player sat in, counting only the entries made while the player
+// sat at their seat (not a substitute at it). A seat's sitter at an entry is
+// the latest game_seats change before that entry in the game's log order.
 func (r *Repo) handStats(ctx context.Context, eventID, playerID int, stats *models.PlayerStats) error {
 	rows, err := r.db.Query(ctx, `
-		SELECT count(DISTINCT (r.game_id, r.round_number)) AS hands,
-			count(*) FILTER (WHERE r.outcome = $4 AND r.winner_id = $2) AS self_draws,
-			count(*) FILTER (WHERE r.outcome = $5 AND r.winner_id = $2) AS deal_in_wins,
-			COALESCE(avg(r.value) FILTER (WHERE r.outcome IN ($4, $5) AND r.winner_id = $2), 0)::float8 AS avg_win,
-			COALESCE(max(r.value) FILTER (WHERE r.outcome IN ($4, $5) AND r.winner_id = $2), 0) AS max_win,
-			count(*) FILTER (WHERE r.outcome = $5 AND r.loser_id = $2) AS deal_ins,
-			count(*) FILTER (WHERE r.outcome = $6) AS draws,
-			count(*) FILTER (WHERE r.outcome = $7 AND r.loser_id = $2) AS penalties,
-			count(*) FILTER (WHERE r.outcome = $8 AND r.loser_id = $2) AS false_mahjongs
-		FROM rounds r
-		JOIN games g ON g.id = r.game_id
-		JOIN game_players gp ON gp.game_id = g.id AND gp.player_id = $2
-		WHERE g.event_id = $1 AND g.status = $3`,
+		WITH log AS (
+			SELECT r.game_id, r.round_number, r.outcome, r.winner_id, r.loser_id, r.value,
+				row_number() OVER (PARTITION BY r.game_id ORDER BY r.round_number, r.event_sequence) AS log_pos
+			FROM rounds r
+			JOIN games g ON g.id = r.game_id
+			-- Not a forfeited seat: that game isn't the player's.
+			JOIN game_players gp ON gp.game_id = g.id AND gp.player_id = $2 AND NOT gp.forfeit
+			WHERE g.event_id = $1 AND g.status = $3
+		),
+		sitting AS (
+			SELECT l.*,
+				COALESCE((
+					SELECT s.sitter_id FROM game_seats s
+					WHERE s.game_id = l.game_id AND s.seat_player_id = $2
+						AND s.from_log_size < l.log_pos
+					ORDER BY s.id DESC LIMIT 1
+				), $2) = $2 AS is_player
+			FROM log l
+		)
+		SELECT count(DISTINCT (game_id, round_number)) FILTER (WHERE is_player) AS hands,
+			count(*) FILTER (WHERE is_player AND outcome = $4 AND winner_id = $2) AS self_draws,
+			count(*) FILTER (WHERE is_player AND outcome = $5 AND winner_id = $2) AS deal_in_wins,
+			COALESCE(avg(value) FILTER (WHERE is_player AND outcome IN ($4, $5) AND winner_id = $2), 0)::float8 AS avg_win,
+			COALESCE(max(value) FILTER (WHERE is_player AND outcome IN ($4, $5) AND winner_id = $2), 0) AS max_win,
+			count(*) FILTER (WHERE is_player AND outcome = $5 AND loser_id = $2) AS deal_ins,
+			count(*) FILTER (WHERE is_player AND outcome = $6) AS draws,
+			count(*) FILTER (WHERE is_player AND outcome = $7 AND loser_id = $2) AS penalties,
+			count(*) FILTER (WHERE is_player AND outcome = $8 AND loser_id = $2) AS false_mahjongs
+		FROM sitting`,
 		eventID, playerID, models.GameEnded,
 		models.Self, models.Deal, models.Draw, models.Penalty, models.FalseMahjong)
 	if err != nil {

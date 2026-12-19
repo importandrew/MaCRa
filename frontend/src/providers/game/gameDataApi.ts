@@ -2,7 +2,9 @@ import { useCallback } from 'react';
 import {
   DeleteRequest,
   GetRequest,
+  PostRequest,
   FetchResponse,
+  authFetch,
   eventGamePath,
   eventPath,
   fetchWithStatus,
@@ -19,6 +21,20 @@ import {
 import { GameView } from '../../models/GameView';
 import type { NotFound } from '../../components/LoadingTemplate/NotFoundState';
 import { useEvent } from '../event/eventConstants';
+
+// timeUp asks the server to apply the rule of time: a live tournament game
+// whose time is up with "the game ends at once" is ended (its result stored);
+// any other game is left as it is. The game ends by the clock, not by a
+// Finish; a table calls it when the timer shows the time is up.
+export async function timeUp(
+  eventId: number,
+  gameId: number
+): Promise<boolean> {
+  const result = await authFetch<null>(
+    PostRequest(eventGamePath(eventId, gameId, '/time-up'))
+  );
+  return result !== null;
+}
 
 // undoLastRound undoes the last log entry of the game. logSize is the number
 // of log entries the referee saw; the server answers 409 if the log has
@@ -82,18 +98,21 @@ export const useFetchBatchGameResults = (
 
 export const useFetchGameData = () => {
   const { selectedEventId: eventId } = useEvent();
-  // Once a table is shown, a 404 means its game has ended or been aborted;
-  // the caller tells the player (useShowGameGone), so there is no error
-  // toast then. refetch returns the /now response.
-  const f = useFetch<GameData>(eventId, (shown) =>
+  // A 404 means the player has no current game; the page shows the state for
+  // it, so there is no error toast (also once a table is shown: its game has
+  // ended or been aborted and the caller tells the player, useShowGameGone).
+  // refetch returns the /now response.
+  const f = useFetch<GameData>(eventId, () =>
     fetchWithStatus<GameData>(GetRequest(eventPath(eventId!, '/now')), {
-      quietStatuses: shown ? [404] : [],
+      quietStatuses: [404],
     })
   );
   return {
     data: f.data,
     isLoading: f.isLoading,
-    isError: f.isFailed,
+    isError: f.isError,
+    isForbidden: f.isForbidden,
+    isNotFound: f.isNotFound,
     refetch: f.refetch,
     // setData shows a table the caller already has (a round entry's answer).
     setData: f.mutate,
@@ -119,15 +138,20 @@ export const useFetchGameResultData = (options?: GameResultFetchOptions) => {
   const f = useFetch<GameResult>(key, () =>
     isGivenGame
       ? publicFetch<GameResult>(
-          GetRequest(eventGamePath(eventId!, gameId!, '/result'))
+          GetRequest(eventGamePath(eventId!, gameId!, '/result')),
+          { quietStatuses: [404] }
         )
       : fetchWithStatus<GameResult>(
-          GetRequest(eventPath(selectedEventId!, '/last'))
+          GetRequest(eventPath(selectedEventId!, '/last')),
+          { quietStatuses: [404] }
         )
   );
   return {
     data: f.data,
-    isError: f.isError || f.isNotFound,
+    // For /last a 404 means there is no ended game to show (isNotFound): the
+    // page sends the player to their current game or says there are none.
+    isError: f.isError || (isGivenGame && f.isNotFound),
+    isNotFound: f.isNotFound,
     isForbidden: f.isForbidden,
     isLoading: f.isLoading,
     fetchData: f.refetch,
@@ -162,9 +186,9 @@ export const useFetchGameLogsData = (
   };
 };
 
-export const useFetchPlayerStatus = () => {
+export const useFetchPlayerStatus = (active = true) => {
   const { selectedEventId } = useEvent();
-  const f = useFetch<PlayerStatus>(selectedEventId, () =>
+  const f = useFetch<PlayerStatus>(active ? selectedEventId : null, () =>
     fetchWithStatus<PlayerStatus>(
       GetRequest(eventPath(selectedEventId!, '/main'))
     )

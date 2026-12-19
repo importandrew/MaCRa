@@ -28,7 +28,7 @@ export default function ViewGame() {
       return <Live onGameEnded={onRefresh} />;
     }
     if (status === 'ended') {
-      return <GameResult />;
+      return <GameResult onGameRevived={onRefresh} />;
     }
   }
 

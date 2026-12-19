@@ -4,6 +4,7 @@ import (
 	"context"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -231,5 +232,54 @@ func TestSaveRoundOutcome_ConcurrentPenalties(t *testing.T) {
 			assert.ErrorIs(t, err, models.ErrLogChanged)
 		}
 		assert.Equal(t, 1, saved)
+	})
+}
+
+// TestSaveRoundOutcome_RefusesEntryAfterStopNow checks the time guard: an
+// entry computed just before the deadline of a stop_now table is refused once
+// the time is up, although the game has not been finished yet.
+func TestSaveRoundOutcome_RefusesEntryAfterStopNow(t *testing.T) {
+	db, err := database.NewTestDB()
+	require.NoError(t, err)
+	defer db.Close()
+
+	db.Test(t, "entry after the time with stop_now", func(t *testing.T) {
+		ctx := context.Background()
+		repo := NewRepo(db)
+		conn, err := db.Acquire(ctx)
+		require.NoError(t, err)
+		defer conn.Release()
+
+		for _, id := range []int{1, 2, 3, 4} {
+			createTestUser(t, conn, id)
+		}
+		settings := models.DefaultTournamentSettings()
+		settings.TimeUp = models.TimeUpStopNow
+		now := time.Now().UTC()
+		_, err = conn.Exec(ctx, `
+			INSERT INTO events(id, type, name, owner_user_id, visibility, rules, settings, tournament, started_at, created_at)
+			VALUES($1, 'tournament', 'Cup', 1, 'public', $2, $3, $4, $5, $6)`,
+			testEventID, models.StandardGameRules(), models.DefaultEventSettings(), settings, now, now)
+		require.NoError(t, err)
+		var tourID int
+		require.NoError(t, conn.QueryRow(ctx, `
+			INSERT INTO tours(event_id, number, status, seating, published_at, started_at, minutes)
+			VALUES($1, 1, 'live', 'random', $2, $3, 10)
+			RETURNING id`, testEventID, now.Add(-time.Hour), now.Add(-time.Hour)).Scan(&tourID))
+		_, err = conn.Exec(ctx, `
+			INSERT INTO games(id, created_at, status, event_id, rules, tour_id, table_number)
+			VALUES(10, $1, 'live', $2, $3, $4, 1)`,
+			now, testEventID, models.StandardGameRules(), tourID)
+		require.NoError(t, err)
+		createTestGamePlayers(t, conn, 10, [4]int{1, 2, 3, 4})
+
+		err = repo.SaveRoundOutcome(ctx, 10, models.RoundData{
+			Round: 1, Outcome: models.Draw, LogSize: 0,
+		})
+		assert.ErrorIs(t, err, models.ErrTimeUp)
+
+		var rounds int
+		require.NoError(t, conn.QueryRow(ctx, `SELECT count(*) FROM rounds WHERE game_id = 10`).Scan(&rounds))
+		assert.Zero(t, rounds, "nothing is saved")
 	})
 }

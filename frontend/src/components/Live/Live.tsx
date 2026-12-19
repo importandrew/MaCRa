@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import TourTimer from '../TourTimer';
 import { Button } from '@heroui/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRouteIds } from '../../hooks/useRouteIds';
-import { useFetchLiveGameData } from '../../providers/game/gameDataApi';
+import { timeUp, useFetchLiveGameData } from '../../providers/game/gameDataApi';
 import { useGameCapabilities } from '../../providers/game/useGameCapabilities';
 import type { PlayerScore } from '../../models/GameData';
 import { RoundEntryPanel, SeatMarks } from '../CurrentGame/RoundEntry';
@@ -68,6 +69,19 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
   // penalties only. Others, the seated players included, see the kanji.
   const { hasCapability } = useGameCapabilities(eventId, gameId);
   const canEnterPenalty = hasCapability('referee_entry');
+  // refreshTable reloads the live view and returns it. For a game stopped at
+  // its tour's time ("the game ends at once") it first asks the server to
+  // apply the rule of time: the game ends by the clock, and the page shows
+  // its result.
+  const refreshTable = async () => {
+    const fresh = await refetch();
+    if (fresh?.timer?.stopped && eventId && gameId) {
+      if (await timeUp(eventId, gameId)) {
+        onGameEnded();
+      }
+    }
+    return fresh;
+  };
   const [isEntryOpen, setIsEntryOpen] = useState(false);
   const entry = useRoundEntry({
     table: data,
@@ -81,6 +95,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
     },
     onStale: refetch,
     onGone: onGameEnded,
+    onTimeUp: refreshTable,
     onEnded: onGameEnded,
   });
   const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
@@ -97,7 +112,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
   const onRefresh = () => {
     entry.reset();
     setIsEntryOpen(false);
-    return refetch();
+    return refreshTable();
   };
 
   const getRotatedIndex = (index: number): number => {
@@ -122,12 +137,23 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
     <LoadingTemplate
       isLoading={isLoading}
       isError={isError}
-      isForbidden={isForbidden}
       subject="game"
       onRefresh={() => void onRefresh()}
       onGoHome={() => navigate('/')}
     >
-      {data && eventId && bot && right && top && left ? (
+      {isForbidden ? (
+        <div className="flex flex-col h-full w-auto my-auto justify-center items-center gap-4 px-6 text-center">
+          <p className="text-3xl">{t('game.liveHiddenTitle')}</p>
+          <p className="text-muted text-lg">{t('game.liveHiddenText')}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            onPress={() => navigate('/')}
+          >
+            {t('common.goHome')}
+          </Button>
+        </div>
+      ) : data && eventId && bot && right && top && left ? (
         // overflow-x-clip: while a penalty is entered, a side seat with its −
         // mark sticks out a few px on a 320px phone, as at the table
         // (CurrentGame).
@@ -174,6 +200,14 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
           center={
             <div className="relative z-10 py-3 justify-self-center self-center items-center w-full text-5xl">
               <div className="flex flex-col items-center gap-2">
+                {data.timer && !isEntryOpen && (
+                  <div className="text-base">
+                    <TourTimer
+                      key={`${data.timer.ends_at}|${data.timer.now}`}
+                      timer={data.timer}
+                    />
+                  </div>
+                )}
                 {canEnterPenalty ? (
                   <Button
                     size="lg"
