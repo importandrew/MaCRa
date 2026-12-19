@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@heroui/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TourState } from '../../models/Tour';
 import type { TourRating } from '../../models/TourRating';
@@ -20,15 +20,17 @@ const WIND_KANJI = { east: '東', south: '南', west: '西', north: '北' };
 const REFRESH_MS = 30_000;
 const ALTERNATE_MS = 20_000;
 
-type View = 'auto' | 'seating' | 'rating';
+type View = 'auto' | 'seating' | 'rating' | 'timer';
 
-// TourHeader is the screen's top line: the tour and its state, and the
-// countdown while it is live. The countdown starts from the server's now in
-// the tour state (not from the device's clock) and ticks with performance.now
-// (which the device's clock changes don't affect). Give it the key state.now
-// so a fresh snapshot from the server re-anchors the countdown.
-function TourHeader({ state }: { state: TourState }) {
-  const { t } = useTranslation();
+// ROW_EM: the height of one rating row; the columns are computed from it.
+const ROW_EM = 1.75;
+
+// useTourClock returns the live tour's time left, ticking with
+// performance.now (which the device's clock changes don't affect). The
+// countdown starts from the server's now in the tour state, not from the
+// device's clock; give the component the key state.now so a fresh snapshot
+// re-anchors it. null when there is no live tour with a countdown.
+function useTourClock(state: TourState) {
   const tour = state.current;
   const endsAt =
     tour?.status === 'live' && tour.started_at && tour.minutes
@@ -44,40 +46,101 @@ function TourHeader({ state }: { state: TourState }) {
     const id = window.setInterval(() => setTick(performance.now()), 1000);
     return () => window.clearInterval(id);
   }, [endsAt]);
+  if (endsAt == null) return null;
+  const left = anchor.left - (tick - anchor.at);
+  return { left, isUp: left <= 0 };
+}
+
+// TourLabel is the tour number and its state, e.g. "Тур 2 · идёт".
+function TourLabel({
+  state,
+  className,
+}: {
+  state: TourState;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const tour = state.current;
+  if (!tour) return null;
+  return (
+    <p className={className}>
+      {t('screen.tour', { n: tour.number })}
+      <span className="font-normal text-muted">
+        {' · '}
+        {t(`screen.status.${tour.status}`)}
+      </span>
+    </p>
+  );
+}
+
+// TourHeader is the screen's top line: the tour and its state, and the
+// countdown while it is live.
+function TourHeader({ state }: { state: TourState }) {
+  const { t } = useTranslation();
+  const tour = state.current;
+  const clock = useTourClock(state);
 
   if (!tour || tour.status === 'draft') {
     return (
-      <p className="text-[1.6em] font-semibold">
+      <p className="shrink-0 text-[1.6em] font-semibold">
         {tour ? t('screen.preparing', { n: tour.number }) : t('screen.noTours')}
       </p>
     );
   }
 
-  let clock: string | null = null;
-  let isUp = false;
-  if (endsAt != null) {
-    const left = anchor.left - (tick - anchor.at);
-    isUp = left <= 0;
-    clock = isUp ? t('screen.timeUp') : formatLeft(left);
+  return (
+    <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <TourLabel state={state} className="text-[1.6em] font-semibold" />
+      {clock && (
+        <p
+          className={`text-[3em] font-semibold leading-none tabular-nums ${clock.isUp ? 'text-danger' : ''}`}
+          aria-label={t('timer.left')}
+        >
+          {clock.isUp ? t('screen.timeUp') : formatLeft(clock.left)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// TourTimer is the timer tab: the tour's countdown centered and very large,
+// for the whole hall to see.
+function TourTimer({ state }: { state: TourState }) {
+  const { t } = useTranslation();
+  const tour = state.current;
+  const clock = useTourClock(state);
+
+  if (!tour || tour.status === 'draft') {
+    return (
+      <div className="flex min-h-0 flex-1 items-center justify-center text-center">
+        <p className="text-[2.5em] font-semibold">
+          {tour
+            ? t('screen.preparing', { n: tour.number })
+            : t('screen.noTours')}
+        </p>
+      </div>
+    );
+  }
+
+  if (!clock) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[0.3em] text-center">
+        <TourLabel state={state} className="text-[2.5em] font-semibold" />
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-      <p className="text-[1.6em] font-semibold">
-        {t('screen.tour', { n: tour.number })}
-        <span className="font-normal text-muted">
-          {' · '}
-          {t(`screen.status.${tour.status}`)}
-        </span>
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[0.2em] text-center">
+      <TourLabel state={state} className="text-[1.4em] font-medium" />
+      <p
+        className={`font-semibold leading-none tabular-nums ${
+          clock.isUp ? 'text-[7em] text-danger' : 'text-[11em]'
+        }`}
+        aria-label={t('timer.left')}
+      >
+        {clock.isUp ? t('screen.timeUp') : formatLeft(clock.left)}
       </p>
-      {clock && (
-        <p
-          className={`text-[3em] font-semibold leading-none tabular-nums ${isUp ? 'text-danger' : ''}`}
-          aria-label={t('timer.left')}
-        >
-          {clock}
-        </p>
-      )}
     </div>
   );
 }
@@ -132,26 +195,56 @@ function Seating({ state }: { state: TourState }) {
   );
 }
 
-// Standings is the rating after the last finished tour, in columns so a
-// long list fits a TV: place, name, TP, GP.
+// Standings is the rating after the last finished tour: place, name, TP,
+// GP. It starts in one column; when the rows don't fit the available height
+// they flow into as many equal-width columns as needed (2, 3, ...), so the
+// whole rating fits a hall screen without scrolling.
 function Standings({ rating }: { rating: TourRating }) {
   const { t } = useTranslation();
   const last = rating.tours[rating.tours.length - 1];
-  if (last == null) return null;
   const ranked = rating.rows.filter((row) => row.rank != null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [grid, setGrid] = useState({ rows: 1, cols: 1 });
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const height = list.getBoundingClientRect().height;
+      const fontSize = parseFloat(getComputedStyle(list).fontSize) || 16;
+      const rowHeight = fontSize * ROW_EM;
+      const rows = Math.max(1, Math.floor(height / rowHeight));
+      const cols = Math.max(1, Math.ceil(ranked.length / rows));
+      setGrid((prev) =>
+        prev.rows === rows && prev.cols === cols ? prev : { rows, cols }
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [ranked.length]);
+
+  if (last == null) return null;
   return (
-    <section className="flex flex-col gap-[0.5em]">
-      <h2 className="text-[1.2em] font-semibold">
+    <section className="flex min-h-0 flex-1 flex-col gap-[0.5em]">
+      <h2 className="shrink-0 text-[1.2em] font-semibold">
         {t('tourRating.after', { n: last })}
       </h2>
       <ol
+        ref={listRef}
         aria-label={t('events.rating')}
-        className="columns-[16em] gap-[1.5em] tabular-nums"
+        className="grid min-h-0 flex-1 content-start gap-x-[1.5em] overflow-hidden tabular-nums"
+        style={{
+          gridAutoFlow: 'column',
+          gridTemplateRows: `repeat(${grid.rows}, ${ROW_EM}em)`,
+          gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+        }}
       >
         {ranked.map((row) => (
           <li
             key={row.player_id}
-            className="flex break-inside-avoid gap-[0.5em] border-b border-border py-[0.15em]"
+            className="flex min-w-0 items-center gap-[0.5em] border-b border-border"
           >
             <span className="w-[2em] shrink-0 text-end text-muted">
               {row.rank}
@@ -210,6 +303,7 @@ export default function TournamentScreen() {
   const autoShowsRating =
     hasRating && (!hasSeating || Math.floor(now / ALTERNATE_MS) % 2 === 1);
   const showRating = view === 'rating' || (view === 'auto' && autoShowsRating);
+  const showTimer = view === 'timer';
 
   const fullScreen = () => {
     screen.current?.requestFullscreen?.().catch(() => undefined);
@@ -224,11 +318,11 @@ export default function TournamentScreen() {
       onGoHome={() => navigate(`/event/${eventId}`)}
     >
       {event && state && (
-        <div className="flex w-full min-w-0 flex-col gap-3 px-3 md:my-3 md:px-6">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex h-[calc(100dvh-4rem)] min-h-0 w-full min-w-0 flex-col gap-3 px-3 py-3 md:px-6">
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
             <SegmentedPicker
               ariaLabel={t('screen.viewLabel')}
-              options={(['auto', 'seating', 'rating'] as const).map(
+              options={(['auto', 'seating', 'rating', 'timer'] as const).map(
                 (value) => ({ value, label: t(`screen.view.${value}`) })
               )}
               selectedKey={view}
@@ -240,19 +334,26 @@ export default function TournamentScreen() {
           </div>
 
           {/* The part that goes full screen: sized by the screen's width, so
-              a TV gets big type and a phone a readable one. */}
+              a TV gets big type and a phone a readable one. It fills the
+              window height, so the content fits without scrolling. */}
           <div
             ref={screen}
-            className="flex min-h-0 flex-col gap-[1em] overflow-auto bg-background p-[1em] text-[clamp(14px,1.35vw,40px)]"
+            className="flex min-h-0 flex-1 flex-col gap-[1em] overflow-hidden bg-background p-[1em] text-[clamp(14px,1.35vw,40px)]"
           >
-            <p className="text-[0.9em] text-muted">{event.name}</p>
-            <TourHeader key={state.now} state={state} />
-            {showRating && rating.data ? (
-              <Standings rating={rating.data} />
-            ) : hasSeating ? (
-              <Seating state={state} />
+            <p className="shrink-0 text-[0.9em] text-muted">{event.name}</p>
+            {showTimer ? (
+              <TourTimer key={state.now} state={state} />
             ) : (
-              <p className="text-muted">{t('screen.nothingYet')}</p>
+              <>
+                <TourHeader key={state.now} state={state} />
+                {showRating && rating.data ? (
+                  <Standings rating={rating.data} />
+                ) : hasSeating ? (
+                  <Seating state={state} />
+                ) : (
+                  <p className="text-muted">{t('screen.nothingYet')}</p>
+                )}
+              </>
             )}
           </div>
         </div>
