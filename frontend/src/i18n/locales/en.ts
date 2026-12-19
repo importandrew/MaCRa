@@ -485,6 +485,8 @@ const en = {
     createTitle: 'Create event',
     create: 'Create',
     created: 'Event created',
+    rulesAfterCreate:
+      "Game rules and other settings can be changed after creation in the event's Manage menu.",
     general: 'General',
     name: 'Name',
     description: 'Description',

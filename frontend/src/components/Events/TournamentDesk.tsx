@@ -168,7 +168,11 @@ export default function TournamentDesk() {
                         {participant.name}
                       </span>
                       {participant.withdrawn ? (
-                        <Chip size="sm" variant="soft">
+                        <Chip
+                          size="sm"
+                          variant="soft"
+                          className="h-9 px-3 text-sm"
+                        >
                           {t('tournamentDesk.withdrewMark')}
                         </Chip>
                       ) : (

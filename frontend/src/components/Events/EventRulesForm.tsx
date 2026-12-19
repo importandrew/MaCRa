@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Card, Form } from '@heroui/react';
+import { Form } from '@heroui/react';
 import { type FormEvent, useState } from 'react';
 import {
   type GameRules,
@@ -13,9 +13,9 @@ import PendingButton from '../PendingButton';
 import { showToast } from '../Toast';
 import GameRulesFields from './GameRulesFields';
 
-// EventRulesForm is the Game rules card in Manage → Settings. The rules can
-// change only until the first game (the server refuses them after it) and not in a
-// finished event; then the form only shows them.
+// EventRulesForm is the Game rules block in Manage → Settings. The rules can
+// change only until the first game (the server refuses them after it) and not
+// in a finished event; then the form only shows them.
 export default function EventRulesForm({
   event,
   onSaved,
@@ -48,31 +48,26 @@ export default function EventRulesForm({
 
   return (
     <>
-      <Card>
-        <Card.Content className="gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="font-medium">{t('rules.title')}</h2>
-            <p className="text-sm text-muted">
-              {isFinished
-                ? t('rules.finishedReadOnly')
-                : event.rules_frozen
-                  ? t('rules.frozen')
-                  : t('rules.editableHint')}
-            </p>
-          </div>
-          <Form
-            id="event-rules-form"
-            onSubmit={handleSave}
-            className="flex flex-col gap-4"
-          >
-            <GameRulesFields
-              value={rules}
-              onChange={setDraft}
-              isReadOnly={isReadOnly}
-            />
-          </Form>
-        </Card.Content>
-      </Card>
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-muted">
+          {isFinished
+            ? t('rules.finishedReadOnly')
+            : event.rules_frozen
+              ? t('rules.frozen')
+              : t('rules.editableHint')}
+        </p>
+        <Form
+          id="event-rules-form"
+          onSubmit={handleSave}
+          className="flex flex-col gap-4"
+        >
+          <GameRulesFields
+            value={rules}
+            onChange={setDraft}
+            isReadOnly={isReadOnly}
+          />
+        </Form>
+      </div>
       {!isReadOnly && (
         <PendingButton
           type="submit"

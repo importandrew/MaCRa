@@ -22,7 +22,9 @@ import PendingButton from '../PendingButton';
 import Confirm from '../Confirm';
 import EventSettingsFields from './EventSettingsFields';
 import EventRulesForm from './EventRulesForm';
+import EventRatingSettingsCard from './EventRatingSettingsCard';
 import EventSettingsCard from './EventSettingsCard';
+import TournamentRatingSettingsCard from './TournamentRatingSettingsCard';
 import TournamentSettingsCard from './TournamentSettingsCard';
 import MemberRolesModal from './MemberRolesModal';
 import InviteLink from './InviteLink';
@@ -226,13 +228,53 @@ export default function EventManage() {
       )}
 
       {activeTab === 'settings' && canManageEvent && (
-        <>
-          <EventRulesForm event={event} onSaved={refetch} />
-          {event.type === 'tournament' && (
-            <TournamentSettingsCard event={event} onSaved={refetch} />
-          )}
-          <EventSettingsCard event={event} onSaved={refetch} />
-        </>
+        <LazyAccordion
+          allowsMultipleExpanded
+          defaultExpandedKeys={[
+            ...(event.type === 'tournament' ? ['tournament'] : []),
+            'permissions',
+            'rating',
+            'rules',
+          ]}
+          sections={[
+            ...(event.type === 'tournament'
+              ? [
+                  {
+                    id: 'tournament',
+                    title: t('tournament.title'),
+                    content: () => (
+                      <TournamentSettingsCard event={event} onSaved={refetch} />
+                    ),
+                  },
+                ]
+              : []),
+            {
+              id: 'permissions',
+              title: t('eventSettings.permissions'),
+              content: () => (
+                <EventSettingsCard event={event} onSaved={refetch} />
+              ),
+            },
+            {
+              id: 'rating',
+              title: t('eventSettings.rating'),
+              content: () =>
+                event.type === 'tournament' ? (
+                  <TournamentRatingSettingsCard
+                    event={event}
+                    onSaved={refetch}
+                  />
+                ) : (
+                  <EventRatingSettingsCard event={event} onSaved={refetch} />
+                ),
+            },
+            {
+              id: 'rules',
+              title: t('rules.title'),
+              content: () => <EventRulesForm event={event} onSaved={refetch} />,
+            },
+          ]}
+        />
       )}
 
       {activeTab === 'members' && canManageMembers && isFinished && (
