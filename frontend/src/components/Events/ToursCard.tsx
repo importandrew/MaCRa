@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import {
   Button,
-  Card,
   ToggleButton,
   ToggleButtonGroup,
   useOverlayState,
@@ -17,8 +16,6 @@ import {
   tourAction,
 } from '../../providers/event/tournamentApi';
 import Confirm from '../Confirm';
-import AddTimeModal from './AddTimeModal';
-import SeatModal from './SeatModal';
 import PendingButton from '../PendingButton';
 import { showToast } from '../Toast';
 import { getTimeFormatted } from '../../utils/date-tools';
@@ -28,13 +25,10 @@ function seatName(table: TourTable, userId: number): string {
   return table.seats.find((seat) => seat.user_id === userId)?.name ?? '?';
 }
 
-// WIND_KANJI: the starting seats as the table shows them.
-const WIND_KANJI = { east: '東', south: '南', west: '西', north: '北' };
-
-// ToursCard is the tours part of the tournament's desk: the current tour and
-// its tables, and for a referee generating the next tour's seating by the
+// ToursCard is the seating and tours part of the tournament's desk: the
+// current tour and, for a referee, generating the next tour's seating by the
 // method picked (or from the seating prepared for all tours), publishing it,
-// and running the tour.
+// and running the tour. The tables themselves are in TourTables.
 export default function ToursCard({
   eventId,
   state,
@@ -64,6 +58,8 @@ export default function ToursCard({
   const { isPending: isActing, run: runAct } = useSubmitOnce();
   const finishConfirm = useOverlayState();
   const abortConfirm = useOverlayState();
+  // isRepeatsOpen: the repeat meetings shown table by table.
+  const [isRepeatsOpen, setIsRepeatsOpen] = useState(false);
 
   // tourEnds: when the live tour's time is up, before time added to a
   // table.
@@ -73,22 +69,6 @@ export default function ToursCard({
           new Date(current.started_at).getTime() + current.minutes * 60_000
         ).toISOString()
       : null;
-  // timeFor: the table a referee adds time to (the modal is open).
-  // seatFor: the seat a referee changes (the modal is open).
-  const [seatFor, setSeatFor] = useState<{
-    table: TourTable;
-    seat: TourTable['seats'][number];
-  } | null>(null);
-  // canSeat: a referee changes who sits at a table of a published or live
-  // tour whose game isn't over.
-  const canSeat = (table: TourTable) =>
-    canRun &&
-    (isPublished || isLive) &&
-    (table.status === 'created' || table.status === 'live');
-  const [timeFor, setTimeFor] = useState<{
-    gameId: number;
-    number: number;
-  } | null>(null);
 
   const act = (action: 'publish' | 'start' | 'finish' | 'abort') =>
     runAct(async () => {
@@ -136,11 +116,11 @@ export default function ToursCard({
 
   const generate = () =>
     runGenerate(async () => {
+      // An interval step is always explicit (the number of tables unless
+      // chosen); never more than the tour's tables.
       const step =
-        seating.seating === 'interval' &&
-        seating.step != null &&
-        seating.step < tableCount
-          ? seating.step
+        seating.seating === 'interval'
+          ? Math.min(seating.step ?? tableCount, tableCount)
           : undefined;
       if (
         await generateTour(eventId, { ...seating, step }, chosenSubstitutes)
@@ -230,9 +210,18 @@ export default function ToursCard({
     </>
   );
 
+  // The current tour's interval step: the stored one, or the tables it has
+  // for a plan made before steps were explicit.
+  const currentStep =
+    current?.seating_step ??
+    (current?.seating === 'interval'
+      ? state.tables.length || tableCount
+      : null);
+  const tablesWithRepeats = state.tables.filter((table) => table.repeats > 0);
+
   return (
-    <Card>
-      <Card.Content className="gap-3">
+    <>
+      <div className="flex flex-col gap-3">
         <h2 className="font-medium">
           {current
             ? t('tours.current', {
@@ -242,13 +231,13 @@ export default function ToursCard({
             : t('tours.title')}
         </h2>
         {current && current.status !== 'finished' && (
-          <div className="text-sm">
+          <div className="flex flex-col gap-2 text-sm">
             <p>
               {t('tours.methodUsed', {
                 method: seatingLabel(
                   t,
                   current.seating,
-                  current.seating_step,
+                  currentStep,
                   current.avoid_repeats
                 ),
               })}
@@ -262,6 +251,50 @@ export default function ToursCard({
                   })
                 : t('tours.noRepeats')}
             </p>
+            {state.repeats > 0 && tablesWithRepeats.length > 0 && (
+              <>
+                <Button
+                  type="button"
+                  variant="tertiary"
+                  size="sm"
+                  className="self-start"
+                  aria-expanded={isRepeatsOpen}
+                  onPress={() => setIsRepeatsOpen(!isRepeatsOpen)}
+                >
+                  {isRepeatsOpen
+                    ? t('tours.hideByTables')
+                    : t('tours.showByTables')}
+                </Button>
+                {isRepeatsOpen && (
+                  <ul
+                    aria-label={t('tours.byTables')}
+                    className="flex flex-col gap-2"
+                  >
+                    {tablesWithRepeats.map((table) => (
+                      <li key={table.table} className="text-sm">
+                        <span className="font-medium">
+                          {t('tours.table', { n: table.table })}
+                        </span>
+                        <span className="text-warning">
+                          {' — '}
+                          {t('tours.metBefore', {
+                            pairs: table.repeat_pairs
+                              .map((pair) =>
+                                t('tours.pair', {
+                                  a: seatName(table, pair.a),
+                                  b: seatName(table, pair.b),
+                                  count: pair.met,
+                                })
+                              )
+                              .join(', '),
+                          })}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
           </div>
         )}
 
@@ -373,122 +406,7 @@ export default function ToursCard({
             </PendingButton>
           </>
         )}
-
-        {state.tables.length > 0 && (
-          <ul aria-label={t('tours.tables')} className="flex flex-col gap-3">
-            {state.tables.map((table) => (
-              <li key={table.table} className="rounded-xl bg-default/50 p-2">
-                <p className="mb-1 flex justify-between gap-2 text-sm font-medium">
-                  <span>
-                    {t('tours.table', { n: table.table })}
-                    {table.places && (
-                      <span className="font-normal text-muted">
-                        {' · '}
-                        {t('tours.places', {
-                          from: table.places.from,
-                          to: table.places.to,
-                        })}
-                      </span>
-                    )}
-                  </span>
-                  {isLive && (
-                    <span className="font-normal text-muted">
-                      {t(`tours.tableStatus.${table.status}`)}
-                      {table.extra_minutes > 0 &&
-                        ` · ${t('tours.extra', { n: table.extra_minutes })}`}
-                    </span>
-                  )}
-                </p>
-                <ul>
-                  {table.seats.map((seat) => (
-                    <li key={seat.user_id} className="flex items-center gap-2">
-                      <span className="w-5 shrink-0 text-center">
-                        {WIND_KANJI[seat.wind]}
-                      </span>
-                      <span className="w-7 shrink-0 text-end tabular-nums text-muted">
-                        {seat.substitute ? '—' : seat.number}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate">
-                          {seat.sitter ? seat.sitter.name : seat.name}
-                        </span>
-                        {/* A substitute's seat: whose it is, and whether the
-                            player gets 0 / 0. */}
-                        {(seat.sitter || seat.forfeit) && (
-                          <span className="block truncate text-xs text-muted">
-                            {[
-                              seat.sitter && t('seat.for', { name: seat.name }),
-                              // A substitute's own seat: "substitute", not
-                              // "0 / 0" (it counts for nobody anyway).
-                              seat.substitute
-                                ? t('seat.substitute')
-                                : seat.forfeit && t('seat.forfeitMark'),
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </span>
-                        )}
-                      </span>
-                      {canSeat(table) && (
-                        <Button
-                          size="sm"
-                          variant="tertiary"
-                          aria-label={t('seat.change', { name: seat.name })}
-                          onPress={() => setSeatFor({ table, seat })}
-                        >
-                          {t('seat.changeShort')}
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                {/* Under the seats, so a long name at the first one isn't
-                    cut by it. */}
-                {canRun && isLive && table.status === 'live' && (
-                  <Button
-                    size="sm"
-                    variant="tertiary"
-                    className="mt-1 ml-auto flex"
-                    onPress={() =>
-                      setTimeFor({ gameId: table.game_id, number: table.table })
-                    }
-                  >
-                    {t('tours.addTime')}
-                  </Button>
-                )}
-                {table.repeats > 0 && (
-                  <p className="mt-1 text-sm text-warning">
-                    {t('tours.metBefore', {
-                      pairs: table.repeat_pairs
-                        .map((pair) =>
-                          t('tours.pair', {
-                            a: seatName(table, pair.a),
-                            b: seatName(table, pair.b),
-                            count: pair.met,
-                          })
-                        )
-                        .join(', '),
-                    })}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card.Content>
-      <SeatModal
-        eventId={eventId}
-        target={seatFor}
-        substitutes={state.substitutes}
-        onClose={() => setSeatFor(null)}
-        onDone={onChanged}
-      />
-      <AddTimeModal
-        eventId={eventId}
-        table={timeFor}
-        onClose={() => setTimeFor(null)}
-        onAdded={onChanged}
-      />
+      </div>
       <Confirm
         isOpen={finishConfirm.isOpen}
         onClose={finishConfirm.close}
@@ -519,6 +437,6 @@ export default function ToursCard({
         confirmText={t('tours.cancel')}
         confirmVariant="danger"
       />
-    </Card>
+    </>
   );
 }

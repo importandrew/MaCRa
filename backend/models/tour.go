@@ -103,6 +103,9 @@ type TourTable struct {
 	// Places are the lowest and highest places in the standings at the
 	// table; nil before any tour is finished.
 	Places *PlaceRange `json:"places"`
+	// Round is the hand in progress (the next hand to enter) of a live game;
+	// nil when the game hasn't started (created).
+	Round *Round `json:"round,omitempty"`
 }
 
 // RepeatPair is two players at a table who have met before, Met times.

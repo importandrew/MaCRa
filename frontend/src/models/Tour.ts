@@ -76,6 +76,9 @@ export type TourTable = {
   // places: the range of places in the standings; null before any tour
   // is finished.
   places: { from: number; to: number } | null;
+  // round: the hand in progress (the next hand to enter) of a live game;
+  // missing when the game hasn't started.
+  round?: { num: number; kanji: string };
 };
 
 export type TourState = {

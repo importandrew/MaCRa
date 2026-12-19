@@ -235,6 +235,13 @@ const en = {
     up: 'Time is up',
     lastHand: 'Time is up: {{hand}} is the last hand',
   },
+  tables: {
+    summary: 'Finished: {{done}}/{{total}}',
+    notSeated: 'Tables not seated yet',
+    seat: 'Change who sits at table {{table}}',
+    addTime: 'Add time to table {{table}}',
+    ended: 'Finished',
+  },
   tours: {
     endsAt: 'Time is up at {{time}}.',
     addTime: 'Add time',
@@ -333,6 +340,9 @@ const en = {
     cancelled: 'Seating cancelled',
     tables: 'Tables',
     table: 'Table {{n}}',
+    showByTables: 'Show by table',
+    hideByTables: 'Hide by table',
+    byTables: 'Repeat meetings by table',
   },
   tourPlan: {
     title: 'Tournament plan',
@@ -367,6 +377,11 @@ const en = {
   tournamentDesk: {
     menu: 'Tournament',
     title: 'Tournament — {{name}}',
+    sections: {
+      seating: 'Seating and tours',
+      tables: 'Tables',
+      participants: 'Participants and draw',
+    },
     participants: 'Participants [{{n}}]',
     participantsList: 'Participants',
     noPlayers: 'No players yet. Add them in Manage → Members.',
@@ -684,7 +699,9 @@ const en = {
     notPlayedYet: 'No games yet',
   },
   seat: {
-    title: 'Table {{table}}: {{name}}’s seat',
+    title: 'Table {{table}}: substitute',
+    seatLabel: 'Seat',
+    seatOption: '{{wind}} {{number}} · {{name}}',
     sitsNow: 'Sitting there now: {{name}}.',
     who: 'Who sits there',
     back: '{{name}}, back at the table',

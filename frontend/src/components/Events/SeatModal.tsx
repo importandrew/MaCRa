@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Modal } from '@heroui/react';
 import { useState } from 'react';
-import type { Substitute, TourSeat, TourTable } from '../../models/Tour';
+import type { Substitute, TourTable } from '../../models/Tour';
 import { useSubmitOnce } from '../../hooks/useSubmitOnce';
 import { penalize, seatSitter } from '../../providers/event/tournamentApi';
 import PendingButton from '../PendingButton';
@@ -13,26 +13,31 @@ import { showToast } from '../Toast';
 const LATE_PENALTIES = ['0', '10', '20'] as const;
 type LatePenalty = (typeof LATE_PENALTIES)[number];
 
+// WIND_KANJI: the starting seats as the table shows them.
+const WIND_KANJI = { east: '東', south: '南', west: '西', north: '北' };
+
 // SeatModal is a referee's change at a seat of a tournament table (area 8,
-// "Substitutes"): seat a substitute there from the next hand, choosing what
-// the seat's player gets for the tour (the seat's result as usual, or 0 / 0),
-// or seat the player back, with a fine for being late if the game is live.
+// "Substitutes"): the seat and who sits there from the next hand — a
+// substitute, choosing what the seat's player gets for the tour (the seat's
+// result as usual, or 0 / 0), or the seat's player back, with a fine for
+// being late if the game is live.
 export default function SeatModal({
   eventId,
-  target,
+  table,
   substitutes,
   onClose,
   onDone,
 }: {
   eventId: number;
-  // target: the table and seat to change; null while the modal is closed.
-  target: { table: TourTable; seat: TourSeat } | null;
+  // table: the table to change a seat at; null while the modal is closed.
+  table: TourTable | null;
   substitutes: Substitute[];
   onClose: () => void;
   onDone: () => Promise<unknown>;
 }) {
   const { t } = useTranslation();
   const { isPending, run } = useSubmitOnce();
+  const [seatId, setSeatId] = useState<number | null>(null);
   // sitter: who is to sit there (a substitute's ID, or the seat's player's
   // to seat them back); null until picked.
   const [sitter, setSitter] = useState<number | null>(null);
@@ -40,15 +45,23 @@ export default function SeatModal({
   const [penalty, setPenalty] = useState<LatePenalty>('0');
 
   const close = () => {
+    setSeatId(null);
     setSitter(null);
     setForfeit(false);
     setPenalty('0');
     onClose();
   };
 
-  const seat = target?.seat;
-  const table = target?.table;
+  const seat = table?.seats.find((s) => s.user_id === seatId) ?? null;
   const isBack = seat != null && sitter === seat.user_id;
+  const seatOptions = (table?.seats ?? []).map((s) => ({
+    value: String(s.user_id),
+    label: t('seat.seatOption', {
+      wind: WIND_KANJI[s.wind],
+      number: s.substitute ? '—' : String(s.number),
+      name: s.sitter ? s.sitter.name : s.name,
+    }),
+  }));
   const options = [
     // The player, when someone else sits there now.
     ...(seat?.sitter
@@ -112,7 +125,7 @@ export default function SeatModal({
 
   return (
     <Modal.Backdrop
-      isOpen={target != null}
+      isOpen={table != null}
       onOpenChange={(open) => {
         if (!open) close();
       }}
@@ -122,18 +135,31 @@ export default function SeatModal({
           <Modal.CloseTrigger aria-label={t('common.close')} />
           <Modal.Header>
             <Modal.Heading>
-              {t('seat.title', { table: table?.table ?? 0, name: seat?.name })}
+              {t('seat.title', { table: table?.table ?? 0 })}
             </Modal.Heading>
           </Modal.Header>
           <Modal.Body className="flex flex-col gap-3">
+            <SegmentedPicker
+              label={t('seat.seatLabel')}
+              orientation="vertical"
+              options={seatOptions}
+              selectedKey={seatId != null ? String(seatId) : null}
+              onSelectionChange={(id) => {
+                setSeatId(Number(id));
+                setSitter(null);
+                setForfeit(false);
+                setPenalty('0');
+              }}
+            />
             {seat?.sitter && (
               <p className="text-sm">
                 {t('seat.sitsNow', { name: seat.sitter.name })}
               </p>
             )}
-            {options.length === 0 ? (
+            {seat != null && options.length === 0 && (
               <p className="text-sm text-muted">{t('seat.noSubstitutes')}</p>
-            ) : (
+            )}
+            {seat != null && options.length > 0 && (
               <SegmentedPicker
                 label={t('seat.who')}
                 orientation="vertical"
@@ -169,7 +195,9 @@ export default function SeatModal({
                 onSelectionChange={setPenalty}
               />
             )}
-            <p className="text-sm text-muted">{t('seat.fromNextHand')}</p>
+            {seat != null && (
+              <p className="text-sm text-muted">{t('seat.fromNextHand')}</p>
+            )}
           </Modal.Body>
           <Modal.Footer>
             <Button slot="close" variant="tertiary">
@@ -178,7 +206,7 @@ export default function SeatModal({
             <PendingButton
               variant="primary"
               isPending={isPending}
-              isDisabled={sitter == null}
+              isDisabled={seat == null || sitter == null}
               onPress={save}
             >
               {isBack ? t('seat.backButton') : t('seat.seat')}

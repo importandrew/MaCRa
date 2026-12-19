@@ -231,6 +231,13 @@ const ru: Messages = {
     up: 'Время вышло',
     lastHand: 'Время вышло: {{hand}} — последняя раздача',
   },
+  tables: {
+    summary: 'Закончили: {{done}}/{{total}}',
+    notSeated: 'Столы не рассажены',
+    seat: 'Изменить, кто сидит за столом {{table}}',
+    addTime: 'Добавить время столу {{table}}',
+    ended: 'Закончили',
+  },
   tours: {
     endsAt: 'Время тура выходит в {{time}}.',
     addTime: 'Добавить время',
@@ -344,6 +351,9 @@ const ru: Messages = {
     cancelled: 'Рассадка отменена',
     tables: 'Столы',
     table: 'Стол {{n}}',
+    showByTables: 'Показать по столам',
+    hideByTables: 'Скрыть по столам',
+    byTables: 'Пересечения по столам',
   },
   tourPlan: {
     title: 'План турнира',
@@ -386,6 +396,11 @@ const ru: Messages = {
   tournamentDesk: {
     menu: 'Турнир',
     title: 'Турнир — {{name}}',
+    sections: {
+      seating: 'Рассадка и туры',
+      tables: 'Столы',
+      participants: 'Участники и жеребьёвка',
+    },
     participants: 'Участники [{{n}}]',
     participantsList: 'Участники',
     noPlayers: 'Игроков пока нет. Добавьте их в «Управление» → «Участники».',
@@ -714,7 +729,9 @@ const ru: Messages = {
     notPlayedYet: 'Ещё не играли',
   },
   seat: {
-    title: 'Стол {{table}}: место {{name}}',
+    title: 'Стол {{table}}: замена',
+    seatLabel: 'Место',
+    seatOption: '{{wind}} {{number}} · {{name}}',
     sitsNow: 'Сейчас там сидит {{name}}.',
     who: 'Кто сядет',
     back: '{{name}}: вернуть за стол',

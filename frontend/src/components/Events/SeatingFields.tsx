@@ -39,7 +39,14 @@ export default function SeatingFields({
         }))}
         selectedKey={method}
         onSelectionChange={(seating) =>
-          onChange({ seating, avoid_repeats: defaultAvoidRepeats(seating) })
+          onChange({
+            seating,
+            step:
+              seating === 'interval'
+                ? Math.min(value.step ?? tableCount, tableCount)
+                : undefined,
+            avoid_repeats: defaultAvoidRepeats(seating),
+          })
         }
       />
       {method === 'interval' && tableCount > 1 && (
@@ -49,12 +56,7 @@ export default function SeatingFields({
             label={t('tours.step')}
             values={Array.from({ length: tableCount }, (_, i) => i + 1)}
             value={Math.min(value.step ?? tableCount, tableCount)}
-            onChange={(step) =>
-              onChange({
-                ...value,
-                step: step === tableCount ? undefined : step,
-              })
-            }
+            onChange={(step) => onChange({ ...value, step })}
           />
         </>
       )}
