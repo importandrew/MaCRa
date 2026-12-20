@@ -51,6 +51,12 @@ const ru: Messages = {
   settings: {
     title: 'Настройки',
     language: 'Язык',
+    tableFontSize: 'Размер текста за столом',
+    tableFontSizeOption: {
+      S: 'S',
+      M: 'M',
+      L: 'L',
+    },
   },
   common: {
     loading: 'Загрузка...',

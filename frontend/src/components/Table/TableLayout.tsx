@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTableFontSize } from '../../providers/settings/tableFontSizeConstants';
 import './Table.css';
 
 // TableLayout is the table of the game screens (/now and the live view): a
@@ -25,30 +26,35 @@ export default function TableLayout({
   menu: ReactNode;
   className?: string;
 }) {
+  const { tableFontSize } = useTableFontSize();
+
   return (
-    <div className={`flex justify-center h-full w-screen ${className}`}>
-      <div className="grid w-screen grid-cols-[25%_50%_25%] grid-rows-[20%_60%_20%] text-center">
+    <div
+      className={`table-root flex justify-center h-full w-screen ${className}`}
+      data-table-font-size={tableFontSize}
+    >
+      <div className="table-grid text-center">
         <div></div>
         <div className="relative self-center h-full w-full">
-          <div className="table-top-side absolute px-6 flex flex-col w-screen whitespace-nowrap">
+          <div className="table-top-side absolute flex flex-col w-screen whitespace-nowrap px-[max(calc(3.25rem*var(--table-base-scale)),1.5em)]">
             {top}
           </div>
         </div>
         <div></div>
         <div className="relative self-center h-full w-full">
-          <div className="table-right-side absolute flex flex-col w-screen md:w-max whitespace-nowrap">
+          <div className="table-right-side absolute flex flex-col whitespace-nowrap w-[min(100vw,50dvh)]">
             {left}
           </div>
         </div>
         {center}
         <div className="relative self-center h-full w-full">
-          <div className="table-left-side absolute flex flex-col w-screen md:w-max whitespace-nowrap">
+          <div className="table-left-side absolute flex flex-col whitespace-nowrap w-[min(100vw,50dvh)]">
             {right}
           </div>
         </div>
         <div>{refresh}</div>
         <div className="relative self-center h-full w-full">
-          <div className="table-bottom-side absolute px-6 flex flex-col w-screen whitespace-nowrap">
+          <div className="table-bottom-side absolute flex flex-col w-screen whitespace-nowrap px-[max(calc(3.25rem*var(--table-base-scale)),1.5em)]">
             {bottom}
           </div>
         </div>

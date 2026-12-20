@@ -42,15 +42,17 @@ function LiveSeat({
         <SeatMarks entry={entry} player={player} isSideSeat={isSideSeat} />
       )}
       <SeatName player={player} />
-      <span
-        className={`text-ellipsis overflow-hidden ${isEntryOpen ? 'hidden' : ''}`}
-      >
-        <AnimatedScore
-          previousScores={previousScores}
-          currentScores={currentScores}
-          playerId={player.id}
-        />
-      </span>
+      <div className="flex justify-center">
+        <span
+          className={`table-seat-score text-ellipsis overflow-hidden ${isEntryOpen ? 'hidden' : ''}`}
+        >
+          <AnimatedScore
+            previousScores={previousScores}
+            currentScores={currentScores}
+            playerId={player.id}
+          />
+        </span>
+      </div>
     </>
   );
 }
@@ -198,7 +200,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
             />
           }
           center={
-            <div className="relative z-10 py-3 justify-self-center self-center items-center w-full text-5xl">
+            <div className="relative z-10 flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-1">
               <div className="flex flex-col items-center gap-2">
                 {data.timer && !isEntryOpen && (
                   <div className="text-base">
@@ -212,9 +214,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
                   <Button
                     size="lg"
                     variant="secondary"
-                    className={
-                      isEntryOpen ? 'h-11 px-3 text-3xl' : 'p-4 h-16 text-5xl'
-                    }
+                    className={`table-center-button ${isEntryOpen ? 'table-center-button-open' : ''}`}
                     aria-label={t('game.enterPenalty', {
                       round: data.round.kanji,
                     })}
@@ -224,10 +224,10 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
                     {data.round.kanji}
                   </Button>
                 ) : (
-                  <div className="p-4 h-16 text-5xl">{data.round.kanji}</div>
+                  <div className="table-center-kanji">{data.round.kanji}</div>
                 )}
                 {isEntryOpen && (
-                  <div className="w-full px-1 text-base">
+                  <div className="w-full text-base">
                     <RoundEntryPanel entry={entry} />
                   </div>
                 )}
@@ -238,7 +238,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
                     type="button"
                     aria-label={t('game.rotateClockwise')}
                     onPress={rotateClockwise}
-                    className="text-xl"
+                    className="table-rotate-button"
                   >
                     ↻
                   </Button>
@@ -248,7 +248,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
                     type="button"
                     aria-label={t('game.rotateCounterclockwise')}
                     onPress={rotateCounterClockwise}
-                    className="text-xl"
+                    className="table-rotate-button"
                   >
                     ↺
                   </Button>
@@ -259,7 +259,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
           refresh={
             <RefreshButton
               onRefresh={onRefresh}
-              className="absolute z-1 left-0 bottom-0"
+              className="table-corner-button absolute z-1 left-0 bottom-0"
             />
           }
           menu={
@@ -267,6 +267,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
               isOpen={isContextMenuOpen}
               onOpen={() => setIsContextMenuOpen(true)}
               onClose={closeContextMenuOpen}
+              buttonClassName="table-corner-button absolute"
             >
               <LiveMenu
                 gameId={data.id}

@@ -54,6 +54,12 @@ const en = {
   settings: {
     title: 'Settings',
     language: 'Language',
+    tableFontSize: 'Table Font Size',
+    tableFontSizeOption: {
+      S: 'S',
+      M: 'M',
+      L: 'L',
+    },
   },
   common: {
     loading: 'Loading...',

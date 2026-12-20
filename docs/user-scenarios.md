@@ -137,6 +137,7 @@ Applies to regular events; tournament games follow area 8.
 - **No silent duplicates**: an entry carries the number of entries in the game's round log as the player's table shows it (results and penalties alike, so a penalty tapped twice is caught too, though it doesn't change the round). If the log has changed since, the entry is refused, the table refreshes, and the message says what changed: "Round 東3 has already been entered", "A penalty has just been entered", or, after a referee's undo, "The last round has been undone" / "The last entry has been undone". The player decides whether to enter it again. Entering two forgotten rounds in a row still works.
 - **Refreshing**: scores never change on their own, so a player's picture of the game isn't disturbed. The app checks every 10–15 seconds whether the table changed and then highlights the Refresh button; the player refreshes when ready.
 - **Table menu**: round log, fan table, Finish (count the game now, with a confirmation; seated players and referees; not in tournaments), Abort (don't count it; referees, or the seated players before the first round), undo of the last round (referees, or also the seated players if the event's settings allow it).
+- **Table text size**: a device setting (area 7) with S, M and L (S by default). It grows each seat's wind, avatar, name, score and Δ button, the score more than the rest; the round kanji and the round entry keep their size so the entry still fits on a 320 px phone. On wide screens the table also grows with the viewport.
 
 ### The end of a game
 
@@ -159,6 +160,7 @@ Applies to regular events; tournament games follow area 8.
 
 - The page shows the live table or, for an ended game, the result (same as `/last`). Opening one's own game from the list shows it the same way; one's own table to play is reached from the home page.
 - The live table can be rotated (who is at the bottom) and refreshed; Refresh keeps the rotation. Like at the table, scores change only on Refresh by default, and the Refresh button lights up when the game moved on; an **Auto-refresh** switch (remembered on the device) updates the scores by itself, e.g. for a club screen.
+- The live table has the same layout and table text size as the table at `/now`.
 - The table menu (log, fans, Finish, Abort, Undo) follows the user's rights for that game: this is where referees manage other people's games.
 - **Penalties from the view**: for a referee of the event, the round kanji in the center is a button, in any live game, also one they play in: that is where a referee hands out penalties. It's the referee's own entry into a game, and other referee entries (e.g. round results) may join it later. It opens the same entry as at the table, with only Penalty and False mahjong active (the other outcomes are shown disabled, so the layout is the same); the penalized player is marked with − at their seat. Others, the seated players included, see the kanji as text.
 - At the table, when the event leaves penalties to referees, Penalty is shown disabled in the round entry, in its usual place.
@@ -213,7 +215,7 @@ Applies to regular events; tournament games follow area 8.
 ### Settings
 
 - "Settings" in the user menu (for visitors too). Profile is about the account; Settings are about the app on this device.
-- Language (English and Russian for a start; from the browser language on the first visit), theme (light / dark / system), keep the screen on at the table (on by default, only on the game screen), default position of the Auto-refresh switches, larger text.
+- Language (English and Russian for a start; from the browser language on the first visit), table text size (S / M / L, S by default), theme (light / dark / system), keep the screen on at the table (on by default, only on the game screen), default position of the Auto-refresh switches.
 - All settings are stored on the device. The language is also saved in the account of a signed-in user, so emails come in that language: changing it while signed in updates both; on a new device with no choice yet, the account's language is used.
 
 ### Screen sizes

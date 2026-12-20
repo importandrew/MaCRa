@@ -1,3 +1,173 @@
+/* Table text size (issue #106): the base scale grows with the viewport so the
+   table is readable on a desktop, and the S/M/L setting scales the seats on
+   top of it. The round entry panel keeps its fixed size; the round kanji,
+   corner buttons and rotate buttons scale with the viewport only. */
+.table-root {
+  --table-base-scale: 1;
+  --table-name-factor: 1;
+  --table-avatar-factor: 1;
+  --table-score-factor: 1;
+  --table-delta-factor: 1;
+  font-size: calc(16px * var(--table-base-scale));
+}
+
+/* The seat name/avatar grow less than the score so the 44 px seat marks
+   still fit on a 320 px phone while a round is entered; the score is the
+   thing that has to be readable across the table. */
+.table-root[data-table-font-size='M'] {
+  --table-name-factor: 1.18;
+  --table-avatar-factor: 1.06;
+  --table-score-factor: 1.25;
+  --table-delta-factor: 1.12;
+}
+
+.table-root[data-table-font-size='L'] {
+  --table-name-factor: 1.38;
+  --table-avatar-factor: 1.12;
+  --table-score-factor: 1.5;
+  --table-delta-factor: 1.25;
+}
+
+.table-grid {
+  display: grid;
+  width: 100vw;
+  grid-template-columns: 25% 50% 25%;
+  grid-template-rows: 20% 60% 20%;
+}
+
+@media (max-width: 767px) {
+  /* The side columns are only a quarter of a phone screen. As the Δ button
+     grows with the score, the outer score line reaches the screen edge; move
+     the rotated side seats slightly inward toward the center. */
+  .table-root .table-right-side {
+    left: calc(
+      50% + 1.6875rem * var(--table-base-scale) *
+        (var(--table-delta-factor) - 1)
+    );
+  }
+
+  .table-root .table-left-side {
+    left: calc(
+      50% - 1.6875rem * var(--table-base-scale) *
+        (var(--table-delta-factor) - 1)
+    );
+  }
+}
+
+@media (min-width: 768px) {
+  .table-root {
+    --table-base-scale: 1.35;
+  }
+
+  .table-grid {
+    grid-template-rows: 22% 56% 22%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .table-root {
+    --table-base-scale: 1.55;
+  }
+}
+
+@media (min-width: 1280px) {
+  .table-root {
+    --table-base-scale: 1.7;
+  }
+}
+
+@media (min-width: 1600px) {
+  .table-root {
+    --table-base-scale: 2.15;
+  }
+}
+
+.table-root .table-avatar {
+  width: calc(2.5rem * var(--table-base-scale) * var(--table-avatar-factor));
+  height: calc(2.5rem * var(--table-base-scale) * var(--table-avatar-factor));
+}
+
+.table-root .table-avatar .avatar__fallback {
+  font-size: calc(
+    0.875rem * var(--table-base-scale) * var(--table-avatar-factor)
+  );
+}
+
+.table-root .table-seat-score {
+  font-size: calc(1rem * var(--table-base-scale) * var(--table-score-factor));
+}
+
+.table-root .table-delta-button {
+  width: calc(2.25rem * var(--table-base-scale) * var(--table-delta-factor));
+  height: calc(2.25rem * var(--table-base-scale) * var(--table-delta-factor));
+  margin-left: calc(
+    0.25rem * var(--table-base-scale) * var(--table-delta-factor)
+  );
+}
+
+.table-root .table-delta-button svg {
+  width: calc(1.25rem * var(--table-base-scale) * var(--table-delta-factor));
+  height: calc(1.25rem * var(--table-base-scale) * var(--table-delta-factor));
+}
+
+.table-root .table-corner-button {
+  width: calc(2.75rem * var(--table-base-scale));
+  height: calc(2.75rem * var(--table-base-scale));
+}
+
+.table-root .table-corner-button svg {
+  width: calc(1.5rem * var(--table-base-scale));
+  height: calc(1.5rem * var(--table-base-scale));
+}
+
+.table-root .table-rotate-button {
+  min-width: calc(2rem * var(--table-base-scale));
+  height: calc(2rem * var(--table-base-scale));
+  padding: 0;
+  font-size: calc(1.25rem * var(--table-base-scale));
+}
+
+/* While a round is entered, the +/− marks stack with the seat name. On the
+   rotated side seats that direction is across the narrow side column, so
+   the marks and a larger seat name don't fit; put them in a row instead,
+   which after the rotation puts the marks above or below the name line. */
+.table-root .table-left-side:has(.table-seat-marks),
+.table-root .table-right-side:has(.table-seat-marks) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.table-root .table-left-side:has(.table-seat-marks) .table-seat-marks,
+.table-root .table-right-side:has(.table-seat-marks) .table-seat-marks {
+  margin-bottom: 0;
+}
+
+/* The round kanji button scales with the viewport, not with the table text
+   size setting: it is already large on phones, and the entry panel under it
+   keeps its fixed size. */
+.table-root .table-center-button,
+.table-root .table-center-kanji {
+  height: calc(4rem * var(--table-base-scale));
+  padding: calc(1rem * var(--table-base-scale));
+  font-size: calc(3rem * var(--table-base-scale));
+  line-height: 1;
+}
+
+.table-root .table-center-kanji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table-root .table-center-button.table-center-button-open {
+  height: calc(2.75rem * var(--table-base-scale));
+  padding-block: 0;
+  padding-inline: calc(0.75rem * var(--table-base-scale));
+  font-size: calc(1.875rem * var(--table-base-scale));
+}
+
 .table-bottom-side,
 .table-top-side,
 .table-left-side,

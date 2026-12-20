@@ -194,9 +194,7 @@ export default function CurrentGame() {
                     <Button
                       size="lg"
                       variant="secondary"
-                      className={
-                        isEntryOpen ? 'h-11 px-3 text-3xl' : 'p-4 h-16 text-5xl'
-                      }
+                      className={`table-center-button ${isEntryOpen ? 'table-center-button-open' : ''}`}
                       aria-label={t('game.enterRound', {
                         round: roundData.round.kanji,
                       })}
@@ -213,7 +211,7 @@ export default function CurrentGame() {
             refresh={
               <RefreshButton
                 onRefresh={onRefresh}
-                className="absolute z-1 left-0 bottom-0"
+                className="table-corner-button absolute z-1 left-0 bottom-0"
               />
             }
             menu={
@@ -221,6 +219,7 @@ export default function CurrentGame() {
                 isOpen={isContextMenuOpen}
                 onOpen={() => setIsContextMenuOpen(true)}
                 onClose={() => setIsContextMenuOpen(false)}
+                buttonClassName="table-corner-button absolute"
               >
                 <TableMenu
                   gameId={roundData.id}

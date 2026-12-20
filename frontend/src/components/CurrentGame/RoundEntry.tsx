@@ -56,7 +56,7 @@ export function SeatMarks({
   const { t } = useTranslation();
   return (
     // Fixed height: the line keeps its size whatever the outcome shows.
-    <span className="mb-2 flex h-11 md:h-12 items-center justify-center gap-2">
+    <span className="table-seat-marks mb-2 flex h-11 md:h-12 items-center justify-center gap-2">
       {entry.isWin && (
         <SeatMark
           sign="plus"
@@ -126,7 +126,7 @@ export function RoundEntryPanel({ entry }: { entry: RoundEntry }) {
   return (
     // On a short screen (an iPhone SE: 568 px) smaller gaps keep the
     // Penalty form clear of the marks above and below the center.
-    <div className="flex w-full flex-col items-stretch gap-2 text-base [@media(max-height:600px)]:gap-1">
+    <div className="mx-auto flex w-full max-w-[26rem] flex-col items-stretch gap-2 text-base [@media(max-height:600px)]:gap-0.5">
       {/* 2×2 instead of one row: four options don't fit the center of a
           phone in one line. */}
       <ToggleButtonGroup

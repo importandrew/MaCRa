@@ -40,7 +40,7 @@ export default function CurrentGameSeat({
       <div className="flex justify-center">
         <span className="relative">
           <span
-            className={`text-ellipsis overflow-hidden ${isEntryOpen ? 'hidden' : ''}`}
+            className={`table-seat-score text-ellipsis overflow-hidden ${isEntryOpen ? 'hidden' : ''}`}
           >
             <AnimatedScore
               previousScores={previousScores}
@@ -55,9 +55,9 @@ export default function CurrentGameSeat({
               size="sm"
               aria-label={t('delta.showFor', { name: player.name })}
               onPress={() => onOpenDelta(player.id)}
-              // A 36 px circle with a 44 px tap area around it (::after), the
-              // size touch guidelines ask for.
-              className="absolute left-full top-1/2 ml-1 size-9 -translate-y-1/2 after:absolute after:-inset-1 after:content-['']"
+              // At S a 36 px circle with a 44 px tap area around it (::after),
+              // the size touch guidelines ask for; it scales with the table.
+              className="table-delta-button absolute left-full top-1/2 -translate-y-1/2 after:absolute after:-inset-1 after:content-['']"
             >
               <svg
                 aria-hidden="true"
