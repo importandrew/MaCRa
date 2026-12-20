@@ -1039,12 +1039,12 @@ const en = {
       enterRoundSample: {
         intro:
           'A round is entered from the center of the table. Nothing here needs the keyboard: pick the outcome and tap the seats.',
-        alt: 'Round entry on a phone with four numbered highlights: outcome buttons, a plus mark at a seat, the hand value stepper and OK',
-        caption: 'Entering a self-draw win. Numbers match the steps below.',
+        alt: 'Round entry on a phone with four numbered highlights: outcome buttons, plus and minus marks at the seats, the hand value stepper and OK',
+        caption: 'Entering a deal-in win. Numbers match the steps below.',
         step1:
-          'Outcome. Pick Draw, Self, Deal-in or Penalty. Here Self is picked.',
+          'Outcome. Pick Draw, Self, Deal-in or Penalty. Here Deal-in is picked.',
         step2:
-          'Seat marks. Tap + next to the winner of the hand (or − next to the player who dealt in).',
+          'Seat marks. Tap + next to the winner of the hand and − next to the player who dealt in.',
         step3:
           'Hand value. Use − / + or type the value; it cannot be lower than the game’s minimum hand.',
         step4: 'OK. Adds the round and updates the scores. The entry closes.',

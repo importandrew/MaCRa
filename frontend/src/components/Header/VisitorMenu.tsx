@@ -1,4 +1,4 @@
-import { Avatar, Dropdown, Label } from '@heroui/react';
+import { Avatar, Dropdown, Label, Separator } from '@heroui/react';
 import { useTranslation } from 'react-i18next';
 import { UserIcon } from '../Icons/UserIcon';
 
@@ -21,19 +21,32 @@ export default function VisitorMenu() {
       </Dropdown.Trigger>
       <Dropdown.Popover placement="bottom end">
         <Dropdown.Menu aria-label={t('header.userMenu')}>
-          <Dropdown.Item id="login" textValue={t('header.logIn')} href="/login">
-            <Label>{t('header.logIn')}</Label>
-          </Dropdown.Item>
-          <Dropdown.Item
-            id="settings"
-            textValue={t('header.settings')}
-            href="/settings"
-          >
-            <Label>{t('header.settings')}</Label>
-          </Dropdown.Item>
-          <Dropdown.Item id="guide" textValue={t('header.guide')} href="/guide">
-            <Label>{t('header.guide')}</Label>
-          </Dropdown.Item>
+          <Dropdown.Section>
+            <Dropdown.Item
+              id="login"
+              textValue={t('header.logIn')}
+              href="/login"
+            >
+              <Label>{t('header.logIn')}</Label>
+            </Dropdown.Item>
+            <Dropdown.Item
+              id="settings"
+              textValue={t('header.settings')}
+              href="/settings"
+            >
+              <Label>{t('header.settings')}</Label>
+            </Dropdown.Item>
+          </Dropdown.Section>
+          <Separator />
+          <Dropdown.Section>
+            <Dropdown.Item
+              id="guide"
+              textValue={t('header.guide')}
+              href="/guide"
+            >
+              <Label>{t('header.guide')}</Label>
+            </Dropdown.Item>
+          </Dropdown.Section>
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>
