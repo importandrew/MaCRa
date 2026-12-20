@@ -7,14 +7,17 @@ import './i18n';
 import './monitoring';
 import { AuthProvider } from './providers/auth/AuthContext.tsx';
 import { EventProvider } from './providers/event/EventContext.tsx';
+import { TableFontSizeProvider } from './providers/settings/TableFontSizeContext.tsx';
 
 ReactDOM.createRoot(document.getElementById('root') as Container).render(
   <React.StrictMode>
     <AuthProvider>
       <EventProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <TableFontSizeProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </TableFontSizeProvider>
       </EventProvider>
     </AuthProvider>
   </React.StrictMode>

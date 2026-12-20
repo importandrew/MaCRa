@@ -166,7 +166,7 @@ export default function CurrentGame() {
             center={
               // The center of the table: the round kanji, and the round entry
               // under it while it's open. It must fit without scrolling.
-              <div className="relative z-10 flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-1">
+              <div className="table-center relative z-10 flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-1">
                 {roundData.status === 'created' ? (
                   // A published tour not started yet: the player sees their
                   // table and opponents; rounds come after the start.
@@ -194,9 +194,7 @@ export default function CurrentGame() {
                     <Button
                       size="lg"
                       variant="secondary"
-                      className={
-                        isEntryOpen ? 'h-11 px-3 text-3xl' : 'p-4 h-16 text-5xl'
-                      }
+                      className={`table-center-button ${isEntryOpen ? 'table-center-button-open' : ''}`}
                       aria-label={t('game.enterRound', {
                         round: roundData.round.kanji,
                       })}
@@ -213,7 +211,7 @@ export default function CurrentGame() {
             refresh={
               <RefreshButton
                 onRefresh={onRefresh}
-                className="absolute z-1 left-0 bottom-0"
+                className="table-corner-button absolute z-1 left-0 bottom-0"
               />
             }
             menu={
@@ -221,6 +219,7 @@ export default function CurrentGame() {
                 isOpen={isContextMenuOpen}
                 onOpen={() => setIsContextMenuOpen(true)}
                 onClose={() => setIsContextMenuOpen(false)}
+                buttonClassName="table-corner-button absolute"
               >
                 <TableMenu
                   gameId={roundData.id}

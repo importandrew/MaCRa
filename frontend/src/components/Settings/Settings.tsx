@@ -7,12 +7,18 @@ import {
   type Language,
 } from '../../i18n';
 import SegmentedPicker from '../SegmentedPicker';
+import {
+  TABLE_FONT_SIZES,
+  useTableFontSize,
+  type TableFontSize,
+} from '../../providers/settings/tableFontSizeConstants';
 
 // SettingsPage holds the settings of the app on this device (Profile is about
-// the account). For now only the language; it applies at once.
+// the account). The language and the table text size apply at once.
 export default function SettingsPage() {
   // useTranslation re-renders the page when the language changes.
   const { t } = useTranslation();
+  const { tableFontSize, setTableFontSize } = useTableFontSize();
 
   return (
     <div className="flex flex-col h-full w-screen md:w-[600px] my-auto">
@@ -31,6 +37,15 @@ export default function SettingsPage() {
               }))}
               selectedKey={currentLanguage()}
               onSelectionChange={setLanguage}
+            />
+            <SegmentedPicker<TableFontSize>
+              label={t('settings.tableFontSize')}
+              options={TABLE_FONT_SIZES.map((size) => ({
+                value: size,
+                label: t(`settings.tableFontSizeOption.${size}`),
+              }))}
+              selectedKey={tableFontSize}
+              onSelectionChange={setTableFontSize}
             />
           </Card.Content>
         </Card>
