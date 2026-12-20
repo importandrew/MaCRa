@@ -4,8 +4,9 @@
   // allow lists) and replace .claude/hooks/format.js with OpenCode's built-in formatters.
   // Rules are ordered: the last matching rule wins.
   "permissions": [
-    // As with Claude Code, a command outside the allow list needs a decision.
-    { "action": "shell", "resource": "*", "effect": "ask" },
+    // Routine local commands are allowed without asking (the owner's standing rule).
+    // Publishing asks and the hard denies below still win: they come later.
+    { "action": "shell", "resource": "*", "effect": "allow" },
 
     // Routine commands, allowed without asking.
     { "action": "shell", "resource": "git status *", "effect": "allow" },

@@ -7,6 +7,7 @@ MaCRa (Mahjong Competitive Rules assistant) tracks MCR mahjong games: live score
 ## Working rules
 
 - Start every task on a new branch cut from a freshly fetched master: `git fetch origin && git checkout -b feature/<short-name> origin/master --no-track` (prefixes in use: `feature/`, `fix/`, `chore/`, `refactor/`, `docs/`). Push with `git push -u origin feature/<short-name>`.
+- Routine local commands (shell, sed, python, cat, head, tests, dev servers) need no permission: the owner has granted standing permission for them.
 - Commit, push or open a PR only when asked.
 - Never push to `master` and never merge PRs. Only the repository owner merges.
 - No force pushes (`--force`, `-f`, `--force-with-lease`, `+refspec`). Don't commit to, push to or rewrite branches you didn't create.
