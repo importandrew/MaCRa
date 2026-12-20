@@ -166,7 +166,7 @@ export default function CurrentGame() {
             center={
               // The center of the table: the round kanji, and the round entry
               // under it while it's open. It must fit without scrolling.
-              <div className="table-center relative z-10 flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-1">
+              <div className="relative z-10 flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-1">
                 {roundData.status === 'created' ? (
                   // A published tour not started yet: the player sees their
                   // table and opponents; rounds come after the start.

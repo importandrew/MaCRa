@@ -200,7 +200,7 @@ export default function Live({ onGameEnded }: { onGameEnded: () => void }) {
             />
           }
           center={
-            <div className="table-center relative z-10 flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-1">
+            <div className="relative z-10 flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-1">
               <div className="flex flex-col items-center gap-2">
                 {data.timer && !isEntryOpen && (
                   <div className="text-base">

@@ -36,25 +36,25 @@ export default function TableLayout({
       <div className="table-grid text-center">
         <div></div>
         <div className="relative self-center h-full w-full">
-          <div className="table-top-side absolute flex flex-col w-screen whitespace-nowrap">
+          <div className="table-top-side absolute flex flex-col w-screen whitespace-nowrap px-[max(calc(3.25rem*var(--table-base-scale)),1.5em)]">
             {top}
           </div>
         </div>
         <div></div>
         <div className="relative self-center h-full w-full">
-          <div className="table-right-side table-side-rotated absolute flex flex-col whitespace-nowrap">
+          <div className="table-right-side absolute flex flex-col whitespace-nowrap w-[min(100vw,50dvh)]">
             {left}
           </div>
         </div>
         {center}
         <div className="relative self-center h-full w-full">
-          <div className="table-left-side table-side-rotated absolute flex flex-col whitespace-nowrap">
+          <div className="table-left-side absolute flex flex-col whitespace-nowrap w-[min(100vw,50dvh)]">
             {right}
           </div>
         </div>
         <div>{refresh}</div>
         <div className="relative self-center h-full w-full">
-          <div className="table-bottom-side absolute flex flex-col w-screen whitespace-nowrap">
+          <div className="table-bottom-side absolute flex flex-col w-screen whitespace-nowrap px-[max(calc(3.25rem*var(--table-base-scale)),1.5em)]">
             {bottom}
           </div>
         </div>

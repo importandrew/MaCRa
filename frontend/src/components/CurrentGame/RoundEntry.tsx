@@ -126,7 +126,7 @@ export function RoundEntryPanel({ entry }: { entry: RoundEntry }) {
   return (
     // On a short screen (an iPhone SE: 568 px) smaller gaps keep the
     // Penalty form clear of the marks above and below the center.
-    <div className="table-entry-panel flex w-full flex-col items-stretch gap-2 text-base [@media(max-height:600px)]:gap-0.5">
+    <div className="mx-auto flex w-full max-w-[26rem] flex-col items-stretch gap-2 text-base [@media(max-height:600px)]:gap-0.5">
       {/* 2×2 instead of one row: four options don't fit the center of a
           phone in one line. */}
       <ToggleButtonGroup
