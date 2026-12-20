@@ -966,6 +966,8 @@ const en = {
     contents: 'On this page',
     placeholder: 'Steps and screenshots will be added in the next updates.',
     related: 'See also',
+    numberHint:
+      'Numbers in violet circles on screenshots match the numbered steps of that section.',
     parts: {
       start: {
         title: 'Getting started',
@@ -1004,15 +1006,13 @@ const en = {
         navigation: 'Finding your way around',
       },
       account: {
-        intro:
-          'Open “Login” (or “Login to play” on the home page) and choose the “Login” or “Sign Up” tab.',
-        step1:
-          'To create an account, open “Sign Up”, enter your email, name and password, then tap “Sign Up”.',
+        intro: 'Open “Login” (or “Login to play” on the home page).',
+        step1: 'Choose the “Login” or “Sign Up” tab.',
         step2:
-          'We send a verification email. Open the link in it and tap “Go to login”.',
+          'Enter your email and password to sign in, or your email, name and password to create an account.',
         step3:
-          'To sign in, enter your email and password and tap “Sign In”. An unverified email leads to the “Check your email” screen.',
-        note: 'Names don’t have to be unique; your “User ID” in “Profile” tells you apart from a namesake. Emails are case-insensitive.',
+          'Tap “Sign In” or “Sign Up”. A new account gets a verification email: open the link in it and tap “Go to login”. An unverified email leads to the “Check your email” screen.',
+        note: 'If the email doesn’t arrive, check the spam folder. Names don’t have to be unique; your “User ID” in “Profile” tells you apart from a namesake.',
       },
       resetPassword: {
         intro: 'Open “Forgot password?” on the “Login” tab.',
@@ -1020,6 +1020,7 @@ const en = {
           'Enter your email and tap “Send reset link”. If the address exists, a reset email arrives.',
         step2: 'Open the link, enter a new password and tap “Update password”.',
         step3: 'Sign in with the new password.',
+        note: 'If the email doesn’t arrive, check the spam folder.',
       },
       profile: {
         intro: '“Profile” in the user menu shows your name and your “User ID”.',
@@ -1031,21 +1032,24 @@ const en = {
       settings: {
         intro:
           '“Settings” in the user menu are stored on this device and work for visitors too.',
-        bullet1:
-          '“Language”: English or Русский. It changes all screens and the guide at once.',
+        bullet1: '“Language” changes all screens and the guide at once.',
         bullet2:
-          '“Table Font Size”: S, M or L. It enlarges the names, avatars and scores at the table (/now) and in the live game view; S is the default.',
+          '“Table Font Size” changes the size of some elements (names, scores) on the game table.',
         note: 'Both settings are kept on this device and stay when you sign in or out.',
       },
       navigation: {
         intro:
-          'The header is on every page: the logo opens the home page, “Events” opens the events list, and the avatar in the top right opens the user menu.',
+          'The header is on every page. The logo and “Events” open the home page and the events list; the avatar in the top right opens the user menu.',
         bullet1:
-          'Signed in, the menu has “Profile”, “Settings”, the current event with “Switch event”, a “Guide” link and “Log out”. Visitors have “Log in”, “Settings” and “Guide”.',
+          'The menu differs for a visitor and a signed-in user. A visitor can log in and open “Settings” and “Guide”; a signed-in user also has “Profile”, the current event with “Switch event” and “Log out”.',
         bullet2:
-          'The home page shows the selected event and buttons for “Current game”, “New game”, “Last game” and “Played games”.',
+          'A visitor can open public events, their results and games, but cannot play or manage events. A signed-in user can select an event, play in it and, with the right roles, manage it.',
         bullet3:
-          'Event pages and game screens have a ≡ button in the bottom-right corner with the actions allowed for you.',
+          '“Switch event” changes the selected event. It is the event used by the home page buttons, the table, the last game and played games; the event’s name in the middle of the home page links to its page.',
+        bullet4:
+          'At the bottom of the home page are the action buttons: “Current game” opens your live table, “New game” starts a new game, “Last game” opens your last result and “Played games” opens your history. A visitor sees “Login to play”, and without a selected event the page offers “Select event to play”.',
+        bullet5:
+          'In the middle of the home page are the selected event’s name and icon shortcuts to its “Rating”, “Live games” and “Finished games”. The ≡ button opens the side menu: on an event page it has “Manage”, “Tournament” (for referees), “Rating”, “Live games”, “Finished games” and “Finish event” (for the owner); on a game table it has “Logs”, “Fans”, “Undo last round”, “Finish Game” and “Abort Game”.',
       },
     },
     players: {
@@ -1098,11 +1102,12 @@ const en = {
       events: {
         intro: 'Tap “Events” in the header to open the events list.',
         step1:
-          'Use the “My (N)” and “Public (N)” tabs to switch between your events and public events. Visitors see public events only.',
+          '“Search events” filters both tabs by part of the event name; finished events are collapsed under “Finished (N)”.',
         step2:
-          '“Search events” filters both tabs by part of the name; finished events are collapsed under “Finished (N)”.',
-        step3:
-          'Tap an event to open its overview. Signed-in users create an event with the + button in the bottom-right corner.',
+          'Use the “My (N)” and “Public (N)” tabs to switch between your events and public events. Visitors see public events only.',
+        step3: 'Tap an event card to open its overview.',
+        step4:
+          'Signed-in users create a new event with the + button in the bottom-right corner.',
       },
       join: {
         intro:
@@ -1120,10 +1125,9 @@ const en = {
         intro:
           'Open the home page with the event selected, then tap “New game”.',
         step1:
-          'Fill the four seats — “East”, “South”, “West”, “North” — by typing part of a name or a “User ID”. The IDs next to names tell namesakes apart.',
-        step2: 'You must include yourself among the four players.',
-        step3: '“Clear” empties the seats; “Shuffle” mixes them.',
-        step4:
+          'Fill the four seats — “East”, “South”, “West”, “North” — by typing part of a name or a “User ID”. You must include yourself among the four players.',
+        step2: '“Clear” empties the seats; “Shuffle” mixes them.',
+        step3:
           'Tap “Play” to start the game. If another player is still in a live game, the app explains that and keeps your seats.',
       },
       penalty: {
@@ -1611,12 +1615,13 @@ const en = {
     images: {
       login: {
         alt: 'Login screen with the Login and Sign Up tabs and email and password fields',
-        caption: 'Sign in or create an account on the same page.',
+        caption:
+          'Sign in or create an account on the same page. Numbers match the steps above.',
       },
       events: {
         alt: 'Events list on a phone with search, My and Public tabs, event cards and the plus button',
         caption:
-          'Events: switch tabs, search and open an event; + creates a new one.',
+          'Events: switch tabs, search and open an event; + creates a new one. Numbers match the steps above.',
       },
       join: {
         alt: 'Invite page on a phone showing the event name and the Join as a player button',
@@ -1624,11 +1629,12 @@ const en = {
       },
       'new-game': {
         alt: 'New game form on a phone with four seat pickers East, South, West and North and Clear, Shuffle and Play buttons',
-        caption: 'Fill the four seats and tap Play.',
+        caption:
+          'Fill the four seats and tap “Play”. Numbers match the steps above.',
       },
       penalty: {
         alt: 'Round entry on a phone with Penalty selected, a minus mark at a seat, the fine stepper and Force next round',
-        caption: 'Entering a penalty. Numbers match the steps below.',
+        caption: 'Entering a penalty. Numbers match the steps above.',
       },
       menu: {
         alt: 'Game menu on a phone with Logs and Fans sections and Finish Game and Abort Game buttons',
@@ -1656,7 +1662,8 @@ const en = {
       },
       'tournament-table': {
         alt: 'Tournament game table on a phone with the tour timer above the round button and the Refresh button',
-        caption: 'A tournament table with the tour timer.',
+        caption:
+          'A tournament table: the timer, the round button and Refresh are highlighted.',
       },
     },
   },

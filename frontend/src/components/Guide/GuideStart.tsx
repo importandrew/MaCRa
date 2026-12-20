@@ -4,6 +4,7 @@ import {
   GuideContents,
   GuidePage,
   GuidePicture,
+  GuideRelated,
   GuideSection,
 } from './GuidePage';
 
@@ -41,6 +42,7 @@ export default function GuideStart() {
           t('guide.start.resetPassword.step2'),
           t('guide.start.resetPassword.step3'),
         ]}
+        note={t('guide.start.resetPassword.note')}
       />
     ),
     profile: (
@@ -64,14 +66,38 @@ export default function GuideStart() {
       />
     ),
     navigation: (
-      <GuideBlocks
-        intro={t('guide.start.navigation.intro')}
-        bullets={[
-          t('guide.start.navigation.bullet1'),
-          t('guide.start.navigation.bullet2'),
-          t('guide.start.navigation.bullet3'),
-        ]}
-      />
+      <>
+        <GuideBlocks
+          intro={t('guide.start.navigation.intro')}
+          bullets={[
+            t('guide.start.navigation.bullet1'),
+            t('guide.start.navigation.bullet2'),
+            t('guide.start.navigation.bullet3'),
+            t('guide.start.navigation.bullet4'),
+            t('guide.start.navigation.bullet5'),
+          ]}
+        />
+        <GuideRelated
+          links={[
+            {
+              href: '/guide/players#events',
+              label: t('guide.players.sections.events'),
+            },
+            {
+              href: '/guide/players#newGame',
+              label: t('guide.players.sections.newGame'),
+            },
+            {
+              href: '/guide/players#watching',
+              label: t('guide.players.sections.watching'),
+            },
+            {
+              href: '/guide/organizers#createEvent',
+              label: t('guide.organizers.sections.createEvent'),
+            },
+          ]}
+        />
+      </>
     ),
   };
 

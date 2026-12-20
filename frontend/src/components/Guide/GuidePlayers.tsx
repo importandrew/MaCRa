@@ -94,6 +94,7 @@ export default function GuidePlayers() {
             t('guide.players.events.step1'),
             t('guide.players.events.step2'),
             t('guide.players.events.step3'),
+            t('guide.players.events.step4'),
           ]}
         />
         <GuidePicture name="events" />
@@ -121,7 +122,6 @@ export default function GuidePlayers() {
             t('guide.players.newGame.step1'),
             t('guide.players.newGame.step2'),
             t('guide.players.newGame.step3'),
-            t('guide.players.newGame.step4'),
           ]}
         />
         <GuidePicture name="new-game" />

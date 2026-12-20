@@ -18,6 +18,7 @@ export default function GuideIndex() {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold">{t('guide.title')}</h1>
         <p className="text-muted">{t('guide.subtitle')}</p>
+        <p className="text-sm text-muted">{t('guide.numberHint')}</p>
       </div>
       <nav aria-label={t('guide.title')} className="grid gap-3 md:grid-cols-2">
         {GUIDE_PARTS.map((part) => (
