@@ -46,6 +46,13 @@ export default function UserMenu({ signOut }: { signOut: () => void }) {
               >
                 <Label>{t('header.settings')}</Label>
               </Dropdown.Item>
+              <Dropdown.Item
+                id="guide"
+                textValue={t('header.guide')}
+                href="/guide"
+              >
+                <Label>{t('header.guide')}</Label>
+              </Dropdown.Item>
             </Dropdown.Section>
             <Separator />
             <Dropdown.Section>

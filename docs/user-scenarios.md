@@ -194,7 +194,7 @@ Applies to regular events; tournament games follow area 8.
 
 ### Header
 
-- Logo (home), "Events" (always visible), and the user menu: for signed-in users name, Profile, current event with Switch event, Settings, Log out; for visitors a generic person icon with Log in and Settings.
+- Logo (home), "Events" (always visible), and the user menu: for signed-in users name, Profile, Settings, Guide, current event with Switch event, Log out; for visitors a generic person icon with Log in, Settings and Guide.
 
 ### Home page
 
@@ -211,6 +211,11 @@ Applies to regular events; tournament games follow area 8.
 - Event pages, the table (`/now`) and the live view have a ≡ menu button in the bottom-right corner; it must not cover page content (tentative fix: bottom padding on those pages, to be checked on screenshots).
 - On Android, the system Back button or gesture closes an open menu, dialog or sheet instead of leaving the page.
 - A crash in a page shows a short message with "Reload" and "Home" under a working header, never a blank white screen.
+
+### Guide
+
+- The user guide at `/guide` explains the main workflows in parts: Getting started, For players, For referees, For organizers and Tournaments, with a contents list on each part and links between related sections.
+- It is available without signing in from the user menu (Guide / «Руководство»), in the app's languages, with numbered steps and annotated phone screenshots whose labels match the current interface.
 
 ### Settings
 

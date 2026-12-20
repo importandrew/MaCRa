@@ -11,6 +11,7 @@ const en = {
     userMenu: 'User menu',
     profile: 'Profile',
     settings: 'Settings',
+    guide: 'Guide',
     logOut: 'Log Out',
     noEventSelected: 'No event selected',
     selectEvent: 'Select event',
@@ -957,6 +958,150 @@ const en = {
       "<b>Δ:</b> selected player's score minus the opponent's score. Positive means ahead.",
     helpPlaces:
       'Each attainable place appears once. A sole place is preferred over a tie, even when it requires a higher-value hand.',
+  },
+  guide: {
+    title: 'MaCRa Guide',
+    subtitle: 'How to play, watch and run events and tournaments in MaCRa.',
+    back: 'All guide topics',
+    contents: 'On this page',
+    placeholder: 'Steps and screenshots will be added in the next updates.',
+    related: 'See also',
+    parts: {
+      start: {
+        title: 'Getting started',
+        description:
+          'Signing up, signing in, resetting your password and the settings on this device.',
+      },
+      players: {
+        title: 'For players',
+        description:
+          'Finding an event, starting a game, entering rounds and reading the results.',
+      },
+      referees: {
+        title: 'For referees',
+        description:
+          'Undoing, finishing and aborting games, and running a tournament.',
+      },
+      organizers: {
+        title: 'For organizers',
+        description:
+          'Creating an event, its rules, permissions, members and tournament settings.',
+      },
+      tournaments: {
+        title: 'Tournaments',
+        description:
+          'Participants, seating, tours, the timer, substitutes and the rating by tours.',
+      },
+    },
+    start: {
+      title: 'Getting started',
+      intro: 'Create an account, sign in and adjust MaCRa to your phone.',
+      sections: {
+        account: 'Signing up and signing in',
+        resetPassword: 'Resetting your password',
+        profile: 'Profile',
+        settings: 'Settings on your device',
+        navigation: 'Finding your way around',
+      },
+    },
+    players: {
+      title: 'For players',
+      intro:
+        'This part covers regular events: how to join one, play a game and read the results. Tournament games have their own parts.',
+      sections: {
+        events: 'Finding and choosing an event',
+        join: 'Joining an event',
+        newGame: 'Starting a new game',
+        table: 'The table',
+        enterRound: 'Entering a round',
+        penalty: 'Penalties and false mahjong',
+        undo: 'Undoing a round',
+        finish: 'Finishing and aborting a game',
+        results: 'Results, chart and log',
+        watching: 'Watching games',
+        rating: 'Rating, history and statistics',
+        tournament: 'Playing in a tournament',
+      },
+      tableSample: {
+        intro:
+          'The current game opens at /now. The four seats face the center of the table; the player using this phone sits at the bottom.',
+        alt: 'Game table on a phone with four numbered highlights: the round button, the Delta button, Refresh and the table menu',
+        caption: 'The table on a phone. Numbers match the steps below.',
+        step1:
+          'Round button. Tap the big kanji in the center to enter a round.',
+        step2:
+          'Delta button (Δ). Opens the position thresholds for that player.',
+        step3: 'Refresh. Loads the latest scores from the other devices.',
+        step4:
+          'Menu (≡). Opens the round log, the fan table, Undo, Finish and Abort.',
+        note: 'Scores never change by themselves: tap Refresh when the other players have entered a round. The table text size is in Settings.',
+      },
+      enterRoundSample: {
+        intro:
+          'A round is entered from the center of the table. Nothing here needs the keyboard: pick the outcome and tap the seats.',
+        alt: 'Round entry on a phone with four numbered highlights: outcome buttons, a plus mark at a seat, the hand value stepper and OK',
+        caption: 'Entering a self-draw win. Numbers match the steps below.',
+        step1:
+          'Outcome. Pick Draw, Self, Deal-in or Penalty. Here Self is picked.',
+        step2:
+          'Seat marks. Tap + next to the winner of the hand (or − next to the player who dealt in).',
+        step3:
+          'Hand value. Use − / + or type the value; it cannot be lower than the game’s minimum hand.',
+        step4: 'OK. Adds the round and updates the scores. The entry closes.',
+        note: 'If someone else entered a round first, MaCRa refuses this entry and reloads the table: check the scores and enter the round again if it is missing.',
+        related: 'Penalties and false mahjong',
+      },
+    },
+    referees: {
+      title: 'For referees',
+      intro:
+        'Referees undo, finish and abort games and run the tournament desk. The owner acts as a referee only with the referee role.',
+      sections: {
+        gameActions: 'Undo, finish and abort in a game',
+        penalties: 'Entering penalties from the live view',
+        log: 'The round log',
+        desk: 'The tournament desk',
+        tours: 'Starting and finishing tours',
+        timer: 'The timer and adding time',
+        substitutes: 'Substitutes',
+        screen: 'The common screen',
+        visibility: 'Who sees the tables',
+      },
+    },
+    organizers: {
+      title: 'For organizers',
+      intro:
+        'Organizers create events, set their rules and permissions, manage members and finish the event.',
+      sections: {
+        createEvent: 'Creating an event',
+        eventSettings: 'Event settings',
+        rules: 'Game rules',
+        permissions: 'Permissions',
+        members: 'Members and roles',
+        invite: 'Invite link and join requests',
+        finishEvent: 'Finishing an event',
+        tournamentSettings: 'Tournament settings',
+        seating: 'Seating plans',
+        lifecycle: 'Tournament lifecycle',
+      },
+    },
+    tournaments: {
+      title: 'Tournaments',
+      intro:
+        'A tournament is played in tours with a seating, a timer and a rating by tours. Players, referees and organizers each have their own actions.',
+      sections: {
+        format: 'Format and roles',
+        participants: 'Participants and the draw',
+        seating: 'Seating and tour plans',
+        tourFlow: 'A tour step by step',
+        timer: 'Timer and time-up rule',
+        playing: 'Playing a tour game',
+        substitutes: 'Substitutes',
+        rating: 'Rating by tours',
+        screen: 'The common screen',
+        lifecycle: 'Pausing, finishing and aborting',
+      },
+    },
   },
   logs: {
     legend: 'Legend',

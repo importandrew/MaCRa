@@ -31,6 +31,9 @@ export default function VisitorMenu() {
           >
             <Label>{t('header.settings')}</Label>
           </Dropdown.Item>
+          <Dropdown.Item id="guide" textValue={t('header.guide')} href="/guide">
+            <Label>{t('header.guide')}</Label>
+          </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>
