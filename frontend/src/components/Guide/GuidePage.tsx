@@ -80,6 +80,68 @@ export function GuideSection({
   );
 }
 
+// GuideBullets is an unordered list for several options or facts.
+export function GuideBullets({ items }: { items: string[] }) {
+  return (
+    <ul className="flex list-disc flex-col gap-1 pl-5 marker:text-muted">
+      {items.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
+// GuideBlocks is the common shape of a guide section: an intro paragraph,
+// ordered steps or bullets and an optional note.
+export function GuideBlocks({
+  intro,
+  steps = [],
+  bullets = [],
+  note,
+}: {
+  intro?: string;
+  steps?: string[];
+  bullets?: string[];
+  note?: string;
+}) {
+  return (
+    <>
+      {intro && <p>{intro}</p>}
+      {steps.length > 0 && <GuideSteps steps={steps} />}
+      {bullets.length > 0 && <GuideBullets items={bullets} />}
+      {note && <GuideNote>{note}</GuideNote>}
+    </>
+  );
+}
+
+export type GuidePictureName =
+  | 'login'
+  | 'events'
+  | 'join'
+  | 'new-game'
+  | 'penalty'
+  | 'menu'
+  | 'result'
+  | 'rating'
+  | 'manage'
+  | 'members'
+  | 'tournament-desk'
+  | 'tournament-table';
+
+// GuidePicture is a screenshot in the current language, with its alt text
+// and caption from the guide texts.
+export function GuidePicture({ name }: { name: GuidePictureName }) {
+  const { t } = useTranslation();
+
+  return (
+    <GuideImage
+      name={name}
+      alt={t(`guide.images.${name}.alt`)}
+      caption={t(`guide.images.${name}.caption`)}
+    />
+  );
+}
+
 export function GuidePlaceholder() {
   const { t } = useTranslation();
 
@@ -126,9 +188,15 @@ export function GuideRelated({
       {links.map((link, index) => (
         <span key={link.href}>
           {index > 0 && ', '}
-          <a href={link.href} className="text-accent hover:underline">
-            {link.label}
-          </a>
+          {link.href.startsWith('/') ? (
+            <Link to={link.href} className="text-accent hover:underline">
+              {link.label}
+            </Link>
+          ) : (
+            <a href={link.href} className="text-accent hover:underline">
+              {link.label}
+            </a>
+          )}
         </span>
       ))}
     </p>
