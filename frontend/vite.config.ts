@@ -10,8 +10,12 @@ export default defineConfig(({ mode }) => {
   // second backend on another port.
   const apiTarget =
     loadEnv(mode, '.', 'MACRA_').MACRA_API_PROXY || 'http://127.0.0.1:3001';
+  // The static guide preview is served from a subpath; production builds
+  // without VITE_BASE_PATH keep the root path.
+  const basePath = loadEnv(mode, '.', 'VITE_').VITE_BASE_PATH || '/';
 
   return {
+    base: basePath,
     server: {
       port: 3000,
       proxy: {

@@ -23,6 +23,12 @@ import EventsList from './components/Events/EventsList';
 import FinishedGames from './components/Events/FinishedGames';
 import LiveGames from './components/Events/LiveGames';
 import GameResult from './components/GameResult/GameResult';
+import GuideIndex from './components/Guide/GuideIndex';
+import GuideOrganizers from './components/Guide/GuideOrganizers';
+import GuidePlayers from './components/Guide/GuidePlayers';
+import GuideReferees from './components/Guide/GuideReferees';
+import GuideStart from './components/Guide/GuideStart';
+import GuideTournaments from './components/Guide/GuideTournaments';
 import History from './components/History/History';
 import LoginPage from './components/Login/Login';
 import CheckEmailPage from './components/Login/CheckEmail';
@@ -68,6 +74,12 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/guide" element={<GuideIndex />} />
+              <Route path="/guide/start" element={<GuideStart />} />
+              <Route path="/guide/players" element={<GuidePlayers />} />
+              <Route path="/guide/referees" element={<GuideReferees />} />
+              <Route path="/guide/organizers" element={<GuideOrganizers />} />
+              <Route path="/guide/tournaments" element={<GuideTournaments />} />
               <Route path="/join/:token" element={<JoinEvent />} />
 
               <Route element={<RequireAuth />}>

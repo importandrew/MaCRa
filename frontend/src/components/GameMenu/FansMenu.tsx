@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Table } from '@heroui/react';
 import { FANS } from './fans';
+import { assetUrl } from '../../utils/assetUrl';
 
 // FansMenu is the fan table. Fan names and descriptions are English in every
 // language for now (fans.ts): they wait for an agreed translation.
@@ -44,7 +45,7 @@ export function FansMenu() {
       </Table>
       <div className="text-end my-3">
         <Link
-          href="/fans.jpeg"
+          href={assetUrl('fans.jpeg')}
           target="_blank"
           rel="noopener noreferrer"
           className="text-sm text-foreground"

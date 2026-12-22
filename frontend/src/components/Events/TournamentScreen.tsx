@@ -10,6 +10,7 @@ import { useFetchTourRating } from '../../providers/event/eventApi';
 import LoadingTemplate from '../LoadingTemplate/LoadingTemplate';
 import SegmentedPicker from '../SegmentedPicker';
 import { formatLeft } from '../../utils/time-left';
+import { assetUrl } from '../../utils/assetUrl';
 
 // WIND_KANJI: the starting seats as the table shows them.
 const WIND_KANJI = { east: '東', south: '南', west: '西', north: '北' };
@@ -403,7 +404,7 @@ export default function TournamentScreen() {
                 {event.name}
               </p>
               <img
-                src="/makura.png"
+                src={assetUrl('makura.png')}
                 alt="MaCRa"
                 className="h-[1.1em] w-[1.1em] object-contain"
               />

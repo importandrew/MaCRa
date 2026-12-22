@@ -1,0 +1,63 @@
+name: Guide Preview
+
+# Builds the current working tree of the guide branch as a static site and
+# publishes it to GitHub Pages. One preview URL, updated on every push to the
+# guide branch; the rest of the app needs the backend and does not work there.
+on:
+  push:
+    branches:
+      - feature/user-guide
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/guide-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: guide-preview
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and deploy the guide preview
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: cd frontend && npm ci
+
+      - name: Build static preview
+        run: cd frontend && npm run build
+        env:
+          VITE_BASE_PATH: /MaCRa/
+
+      - name: Add SPA fallback page
+        run: cp frontend/dist/index.html frontend/dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

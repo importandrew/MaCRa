@@ -6,6 +6,7 @@ import { CalendarIcon } from '../Icons/CalendarIcon';
 import UserMenu from './UserMenu';
 import VisitorMenu from './VisitorMenu';
 import { LinkButton } from '../LinkButton';
+import { assetUrl } from '../../utils/assetUrl';
 
 // Header is the sticky top bar (HeroUI v3 has no Navbar): logo, Events and
 // the user menu (a visitor's one with Log in and Settings when not signed in).
@@ -21,7 +22,7 @@ export default function Header() {
           className="flex shrink-0 items-center gap-2 text-foreground"
         >
           <img
-            src="/makura.png"
+            src={assetUrl('makura.png')}
             alt="MaCRa"
             width={40}
             height={40}

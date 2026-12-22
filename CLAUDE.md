@@ -36,6 +36,7 @@ The rules above still apply in full. Put personal overrides in `.claude/settings
 
 `docs/user-scenarios.md` is the agreed, desired behavior of the app, area by area. Read the relevant area before changing what users see or may do; if the code and the file disagree, raise it with the owner instead of picking one silently. Principles that apply everywhere:
 
+- The in-app user guide (`/guide`: `frontend/src/components/Guide/`, texts under `guide` in the frontend locales, annotated phone screenshots in `frontend/public/guide/<lang>/`) describes the current app. When a user-facing flow, label or screen it covers changes, update the guide text and screenshots in the same change.
 - Mobile first (most users are on phones); supported from 320 px wide. Game screens avoid the keyboard: steppers and toggles, players picked by seat; touch targets at least 44 px.
 - At the table, scores change only when the player taps Refresh or enters a round; elsewhere auto-refresh is an opt-in switch.
 - The event owner sees everything in their event and manages it; acting as a referee (undo, abort) takes the referee role, also for the owner. A player always sees their own games while they can open the event; without access to an event, nothing in it is visible.
