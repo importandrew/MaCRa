@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../../i18n';
+import { assetUrl } from '../../utils/assetUrl';
 
 // GuidePage is the frame of every guide part: a way back to the guide index,
 // the part title and its intro, then the sections.
@@ -218,7 +219,7 @@ export function GuideImage({
   return (
     <figure className="flex w-full max-w-[450px] flex-col gap-2">
       <img
-        src={`/guide/${language}/${name}.webp`}
+        src={assetUrl(`guide/${language}/${name}.webp`)}
         alt={alt}
         width={900}
         height={1808}

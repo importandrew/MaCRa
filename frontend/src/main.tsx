@@ -9,12 +9,14 @@ import { AuthProvider } from './providers/auth/AuthContext.tsx';
 import { EventProvider } from './providers/event/EventContext.tsx';
 import { TableFontSizeProvider } from './providers/settings/TableFontSizeContext.tsx';
 
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
 ReactDOM.createRoot(document.getElementById('root') as Container).render(
   <React.StrictMode>
     <AuthProvider>
       <EventProvider>
         <TableFontSizeProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={basename}>
             <App />
           </BrowserRouter>
         </TableFontSizeProvider>

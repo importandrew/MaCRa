@@ -13,6 +13,7 @@ import LoadingSpinner from '../LoadingTemplate/LoadingSpinner';
 import PendingButton from '../PendingButton';
 import { showToast } from '../Toast';
 import { copyText } from '../../utils/copyText';
+import { assetUrl } from '../../utils/assetUrl';
 
 // QR_SIZE and QR_LOGO_SIZE: the code and the logo in its middle, in px.
 const QR_SIZE = 192;
@@ -98,7 +99,7 @@ export default function InviteLink({ eventId }: { eventId: number }) {
           size={QR_SIZE}
           level="H"
           imageSettings={{
-            src: '/makura.png',
+            src: assetUrl('makura.png'),
             height: QR_LOGO_SIZE,
             width: QR_LOGO_SIZE,
             excavate: true,
